@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com), and 
 
 ### Added
 
-- `configs.customize()` builds a recommended preset with project-wide choices for indentation, quotes, empty lines, single-line blocks, line endings, severity, fixing and syntax globs. See [Configs](https://stylelint-stylistic.github.io/user-guide/configs#building-a-preset-for-your-project).
+- `configs.recommended.extend()` overrides a few rules of the recommended preset across every syntax namespace at once, and sets `severity` and `disableFix` for the plugin's rules alone, which `defaultSeverity` cannot scope. See [Configs](https://stylelint-stylistic.github.io/user-guide/configs#overriding-rules-across-every-syntax).
 
 ### Fixed
 

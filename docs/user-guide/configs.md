@@ -36,32 +36,31 @@ export default {
 
 A JavaScript configuration names the same settings through [`defineStylistic`](typed-configuration.md), with the editor completing and checking them.
 
-## Building a preset for your project
+## Overriding rules across every syntax
 
-A JavaScript configuration can use `configs.customize()` to change settings throughout the preset at once. It returns a Stylelint configuration object, so put the result directly in `extends`:
+A JavaScript configuration can call `extend()` on the preset to override a few of its rules without restating the whole table. The method returns a new Stylelint configuration object, so put the result directly in `extends`:
 
 ```js
 import { configs } from "@stylistic/stylelint-plugin"
 
 export default {
-	extends: ["stylelint-config-standard", configs.customize({ indent: 2, quotes: "single" })],
+	extends: [
+		"stylelint-config-standard",
+		configs.recommended.extend({
+			rules: {
+				indentation: 2,
+				"string-quotes": "single",
+			},
+		}),
+	],
 }
 ```
 
-With no options, `configs.customize()` returns the same settings as `configs.recommended`. Every option defaults to the value in that preset.
+The `rules` you pass are the same short names and settings [`defineStylistic`](typed-configuration.md) takes, and each one is overridden under the core's name and under every syntax namespace at once — `indentation: 2` sets `@stylistic/indentation`, `@stylistic/scss/indentation` and `@stylistic/less/indentation` together. Only the rules you name change; the rest of the preset stands as it is. A name that is no rule of the plugin, or a setting that conflicts with another rule of the preset, is refused.
 
-| Option             | Default                             | What it changes                                                                 |
-| ------------------ | ----------------------------------- | ------------------------------------------------------------------------------- |
-| `indent`           | `"tab"`                             | `indentation`; a number requests that many spaces                               |
-| `quotes`           | `"double"`                          | `string-quotes`                                                                 |
-| `maxEmptyLines`    | `2`                                 | `max-empty-lines`                                                               |
-| `singleLineBlocks` | `false`                             | `declaration-block-single-line-max-declarations`; `true` allows one declaration |
-| `linebreaks`       | `"unix"`                            | `linebreaks`, either `"unix"` or `"windows"`                                    |
-| `severity`         | `"error"`                           | Severity of each enabled rule in the preset                                     |
-| `disableFix`       | `false`                             | Whether enabled rules may fix their warnings                                    |
-| `syntaxes`         | `scss` and `less` by file extension | Syntax overrides; set a glob or glob list, or `false` to omit one               |
+Alongside `rules`, `extend()` takes `severity` and `disableFix`, written into every rule of the preset — the core's and each syntax's alike. This is the one setting `defaultSeverity` cannot express: a severity scoped to this plugin's rules alone. Both are optional and keep their preset value when left out.
 
-The `syntaxes` option accepts `scss`, `less` and `styled`. SCSS and Less use `**/*.scss` and `**/*.less` by default; `styled` is omitted until you provide its file globs. The returned overrides name the rules under that syntax's namespace, but leave parser selection to your Stylelint configuration, just like `configs.recommended`.
+`extend()` returns a preset of its own, so calls chain: `configs.recommended.extend({ rules: { indentation: 2 } }).extend({ rules: { "string-quotes": "single" } })` carries both overrides.
 
 ## Your own syntaxes
 

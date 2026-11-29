@@ -9,7 +9,7 @@ import { defineStylistic, defineStylisticOverride, type Namespace, type RulesInp
 import factories from "../rules/index.ts"
 import { namespaces } from "../syntaxes/index.ts"
 
-import { CHARSET_RULE, configs, EXCLUDED_RULES, type CustomizeOptions } from "./index.ts"
+import { CHARSET_RULE, configs, EXCLUDED_RULES } from "./index.ts"
 
 /** The plugin loaded from source in place of the package the preset names, which resolves to the built package. */
 const PLUGIN = new URL(`../index.ts`, import.meta.url).pathname
@@ -17,20 +17,15 @@ const PLUGIN = new URL(`../index.ts`, import.meta.url).pathname
 /** The preset with the plugin loaded from source, as every lint below extends it. */
 const PRESET = { ...configs.recommended, plugins: [PLUGIN] }
 
-/** Option sets whose combinations must not make the preset's rules conflict. */
-const CUSTOMIZE_VARIANTS: CustomizeOptions[] = [
+/** Rule overrides whose combinations must not make the preset's rules conflict, each handed to `extend`. */
+const EXTEND_VARIANTS: RulesInput[] = [
 	{},
-	{ indent: 2 },
-	{ quotes: `single` },
-	{ maxEmptyLines: 0 },
-	{ maxEmptyLines: 3 },
-	{ singleLineBlocks: true },
+	{ indentation: 2 },
+	{ "string-quotes": `single` },
+	{ "max-empty-lines": 0 },
+	{ "max-empty-lines": 3 },
 	{ linebreaks: `windows` },
-	{ severity: `warning` },
-	{ disableFix: true },
-	{ syntaxes: { scss: false, less: false } },
-	{ syntaxes: { styled: `**/*.tsx` } },
-	{ indent: 2, quotes: `single`, maxEmptyLines: 0, singleLineBlocks: true, linebreaks: `windows`, severity: `warning`, disableFix: true, syntaxes: { scss: `src/**/*.scss`, less: [`src/**/*.less`, `styles/**/*.less`], styled: `**/*.tsx` } },
+	{ "indentation": 2, "string-quotes": `single`, "max-empty-lines": 0, "linebreaks": `windows` },
 ]
 
 /** A space no editor trims from the end of a line. */
@@ -474,32 +469,34 @@ async function lintExtending (code: string, codeFilename: string, rules: Config[
 }
 
 describe(`the recommended preset`, () => {
-	it(`builds the recommended settings by default`, () => {
-		expect(configs.customize()).toEqual(configs.recommended)
+	it(`builds the recommended settings`, () => {
 		expect(configs.recommended.rules?.[`@stylistic/linebreaks`]).toEqual([`unix`, { severity: `error` }])
 	})
 
 	it(`keeps the default severity at error when Stylelint defaults to warning`, async () => {
-		let { results } = await stylelint.lint({ code: `a { color: #FFF; }`, config: { ...configs.customize(), plugins: [PLUGIN], defaultSeverity: `warning` } })
+		let { results } = await stylelint.lint({ code: `a { color: #FFF; }`, config: { ...configs.recommended, plugins: [PLUGIN], defaultSeverity: `warning` } })
 
 		expect(new Set(results[0]?.warnings.map(({ severity }) => severity))).toEqual(new Set([`error`]))
 	})
 
-	it(`lints an empty file with each option variant and syntax without a conflict`, async () => {
+	it(`leaves the preset unchanged when extended with no rules`, () => {
+		expect(configs.recommended.extend({ rules: {} })).toEqual(configs.recommended)
+	})
+
+	it(`lints an empty file with each extended variant and syntax without a conflict`, async () => {
 		let syntaxes = [
 			{ filename: FILE.css },
-			{ filename: FILE.scss, syntax: `scss` as const, customSyntax: CUSTOM_SYNTAX.scss },
-			{ filename: FILE.less, syntax: `less` as const, customSyntax: CUSTOM_SYNTAX.less },
-			{ filename: FILE.styled, syntax: `styled` as const, customSyntax: CUSTOM_SYNTAX.styled },
+			{ filename: FILE.scss, customSyntax: CUSTOM_SYNTAX.scss },
+			{ filename: FILE.less, customSyntax: CUSTOM_SYNTAX.less },
+			{ filename: FILE.styled, customSyntax: CUSTOM_SYNTAX.styled },
 		]
 
-		let outcomes = await Promise.all(CUSTOMIZE_VARIANTS.flatMap((options) => syntaxes
-			.filter(({ syntax }) => syntax === undefined || options.syntaxes?.[syntax] !== false)
+		let outcomes = await Promise.all(EXTEND_VARIANTS.flatMap((rules) => syntaxes
 			.map(async ({ filename, customSyntax }) => {
 				let { results } = await stylelint.lint({
 					code: ``,
 					codeFilename: filename,
-					config: { ...configs.customize(options), plugins: [PLUGIN], ...(customSyntax === undefined ? {} : { customSyntax }) },
+					config: { ...configs.recommended.extend({ rules }), plugins: [PLUGIN], ...(customSyntax === undefined ? {} : { customSyntax }) },
 				})
 
 				return pick(results)
@@ -511,31 +508,41 @@ describe(`the recommended preset`, () => {
 		}
 	})
 
-	it(`changes each requested setting under the core and configured syntax names`, () => {
-		let config = configs.customize({
-			indent: 2,
-			quotes: `single`,
-			maxEmptyLines: 1,
-			singleLineBlocks: true,
-			linebreaks: `windows`,
-			severity: `warning`,
-			disableFix: true,
-			syntaxes: { scss: `src/**/*.scss`, less: false, styled: `src/**/*.tsx` },
-		})
+	it(`overrides each named rule under the core and every syntax name at once`, () => {
+		let config = configs.recommended.extend({ rules: { "indentation": 2, "string-quotes": `single`, "max-empty-lines": 1, "linebreaks": `windows` } })
+		let extended: RulesInput = { ...configs.recommendedRules, "indentation": 2, "string-quotes": `single`, "max-empty-lines": 1, "linebreaks": `windows` }
 
-		expect(config.rules?.[`@stylistic/indentation`]).toEqual([2, { severity: `warning`, disableFix: true }])
-		expect(config.rules?.[`@stylistic/string-quotes`]).toEqual([`single`, { severity: `warning`, disableFix: true }])
-		expect(config.rules?.[`@stylistic/max-empty-lines`]).toEqual([1, { severity: `warning`, disableFix: true }])
-		expect(config.rules?.[`@stylistic/declaration-block-single-line-max-declarations`]).toEqual([1, { severity: `warning`, disableFix: true }])
-		expect(config.rules?.[`@stylistic/linebreaks`]).toEqual([`windows`, { severity: `warning`, disableFix: true }])
+		expect(config.rules?.[`@stylistic/indentation`]).toEqual([2, { severity: `error` }])
+		expect(config.rules?.[`@stylistic/string-quotes`]).toEqual([`single`, { severity: `error` }])
+		expect(config.rules?.[`@stylistic/max-empty-lines`]).toEqual([1, { severity: `error` }])
+		expect(config.rules?.[`@stylistic/linebreaks`]).toEqual([`windows`, { severity: `error` }])
 		expect(config.overrides?.map(({ files, rules }) => ({ files, rules }))).toEqual([
-			{ files: `src/**/*.scss`, rules: defineStylistic({ syntax: `scss`, rules: { ...configs.recommendedRules, "indentation": 2, "string-quotes": `single`, "max-empty-lines": 1, "declaration-block-single-line-max-declarations": 1, "linebreaks": `windows` } }, { severity: `warning`, disableFix: true }) },
-			{ files: `src/**/*.tsx`, rules: defineStylistic({ syntax: `styled`, rules: { ...configs.recommendedRules, "indentation": 2, "string-quotes": `single`, "max-empty-lines": 1, "declaration-block-single-line-max-declarations": 1, "linebreaks": `windows` } }, { severity: `warning`, disableFix: true }) },
+			{ files: `**/*.scss`, rules: defineStylistic({ syntax: `scss`, rules: extended }, { severity: `error` }) },
+			{ files: `**/*.less`, rules: defineStylistic({ syntax: `less`, rules: extended }, { severity: `error` }) },
 		])
 	})
 
-	it(`can omit every custom syntax`, () => {
-		expect(configs.customize({ syntaxes: { scss: false, less: false } })).not.toHaveProperty(`overrides`)
+	it(`carries an override through a chained extend`, () => {
+		let config = configs.recommended.extend({ rules: { indentation: 2 } }).extend({ rules: { "string-quotes": `single` } })
+
+		expect(config.rules?.[`@stylistic/indentation`]).toEqual([2, { severity: `error` }])
+		expect(config.rules?.[`@stylistic/string-quotes`]).toEqual([`single`, { severity: `error` }])
+	})
+
+	it(`writes severity and disableFix into every rule of the preset, the core's and each syntax's`, () => {
+		let config = configs.recommended.extend({ severity: `warning`, disableFix: true })
+
+		expect(config.rules?.[`@stylistic/indentation`]).toEqual([`tab`, { severity: `warning`, disableFix: true }])
+		expect(config.rules?.[`@stylistic/color-hex-case`]).toEqual([`lower`, { severity: `warning`, disableFix: true }])
+		expect(config.overrides?.[0]?.rules?.[`@stylistic/scss/indentation`]).toEqual([`tab`, { severity: `warning`, disableFix: true }])
+		expect(config.overrides?.[1]?.rules?.[`@stylistic/less/color-hex-case`]).toEqual([`lower`, { severity: `warning`, disableFix: true }])
+	})
+
+	it(`keeps severity across a later extend that names only rules`, () => {
+		let config = configs.recommended.extend({ severity: `warning` }).extend({ rules: { indentation: 2 } })
+
+		expect(config.rules?.[`@stylistic/indentation`]).toEqual([2, { severity: `warning` }])
+		expect(config.rules?.[`@stylistic/color-hex-case`]).toEqual([`lower`, { severity: `warning` }])
 	})
 
 	it(`names the package in plugins, the table under the core's names in rules beside the charset rule, and one overrides entry per preprocessor naming no package`, () => {
@@ -659,17 +666,18 @@ describe(`the recommended preset`, () => {
 describe(`the types of the presets`, () => {
 	it(`stand in a Stylelint configuration`, () => {
 		expectTypeOf(configs.recommended).toExtend<Config>()
-		expectTypeOf(configs.customize({ indent: 2 })).toExtend<Config>()
+		expectTypeOf(configs.recommended.extend({ rules: { indentation: 2 } })).toExtend<Config>()
+		expectTypeOf(configs.recommended.extend({ severity: `warning`, disableFix: true })).toExtend<Config>()
 		expectTypeOf(configs.recommendedRules).toExtend<RulesInput>()
 	})
 
-	it(`rejects unknown options and values at compile time`, () => {
-		// @ts-expect-error An option the factory does not define is refused
-		configs.customize({ unknown: true })
+	it(`rejects an unknown rule and a wrong value at compile time`, () => {
+		// @ts-expect-error A name that is no rule of the plugin is refused
+		expect(() => configs.recommended.extend({ rules: { unknown: true } })).toThrow()
 		// @ts-expect-error Indentation is a tab or a number of spaces
-		configs.customize({ indent: `spaces` })
-		// @ts-expect-error Only registered syntaxes can be configured
-		configs.customize({ syntaxes: { custom: false } })
+		configs.recommended.extend({ rules: { indentation: `spaces` } })
+		// @ts-expect-error Severity is "error" or "warning"
+		configs.recommended.extend({ severity: `fatal` })
 	})
 
 	it(`let the table be projected under another namespace, and changed under every name at once`, () => {
