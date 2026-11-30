@@ -60,6 +60,8 @@ The `rules` you pass are the same short names and settings [`defineStylistic`
 
 Alongside `rules`, `extend()` takes `severity` and `disableFix`, written into every rule of the preset — the core's and each syntax's alike. This is the one setting `defaultSeverity` cannot express: a severity scoped to this plugin's rules alone. Both are optional and keep their preset value when left out.
 
+Any other key is refused with a configuration error: a root Stylelint field such as `languageOptions` or `referenceFiles` belongs in the configuration beside `extends`, not in `extend()`.
+
 `extend()` returns a preset of its own, so calls chain: `configs.recommended.extend({ rules: { indentation: 2 } }).extend({ rules: { "string-quotes": "single" } })` carries both overrides.
 
 ## Your own syntaxes

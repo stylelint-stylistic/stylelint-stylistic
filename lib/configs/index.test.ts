@@ -8,8 +8,12 @@ import { pick } from "../../vitest.helpers.ts"
 import { defineStylistic, defineStylisticOverride, type Namespace, type RulesInput } from "../defineStylistic/index.ts"
 import factories from "../rules/index.ts"
 import { namespaces } from "../syntaxes/index.ts"
+import type { ConfigurationError } from "../utils/configurationError/index.ts"
 
 import { CHARSET_RULE, configs, EXCLUDED_RULES } from "./index.ts"
+
+/** The code Stylelint exits with when its configuration is invalid. */
+const EXIT_CODE_INVALID_CONFIG = 78
 
 /** The plugin loaded from source in place of the package the preset names, which resolves to the built package. */
 const PLUGIN = new URL(`../index.ts`, import.meta.url).pathname
@@ -543,6 +547,24 @@ describe(`the recommended preset`, () => {
 
 		expect(config.rules?.[`@stylistic/indentation`]).toEqual([2, { severity: `warning` }])
 		expect(config.rules?.[`@stylistic/color-hex-case`]).toEqual([`lower`, { severity: `warning` }])
+	})
+
+	it(`refuses a root Stylelint field passed to extend, with a configuration error`, () => {
+		let error: ConfigurationError | undefined
+
+		try {
+			configs.recommended.extend({ languageOptions: {} } as unknown as { rules?: RulesInput })
+		}
+		catch (caught) {
+			error = caught as ConfigurationError
+		}
+
+		expect(error?.message).toBe(`extend() takes only "rules", "severity" and "disableFix"; "languageOptions" is not one of them. Set any other Stylelint field, "languageOptions" or "referenceFiles" among them, in the configuration beside "extends".`)
+		expect(error?.code).toBe(EXIT_CODE_INVALID_CONFIG)
+	})
+
+	it(`names every unknown field at once when extend is handed several`, () => {
+		expect(() => configs.recommended.extend({ referenceFiles: [], ignoreFiles: `` } as unknown as { rules?: RulesInput })).toThrow(`"referenceFiles", "ignoreFiles" are not one of them.`)
 	})
 
 	it(`names the package in plugins, the table under the core's names in rules beside the charset rule, and one overrides entry per preprocessor naming no package`, () => {

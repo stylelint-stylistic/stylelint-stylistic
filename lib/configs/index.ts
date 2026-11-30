@@ -1,6 +1,7 @@
 import type { Config } from "stylelint"
 
 import { defineStylistic, type Exact, type GlobalOptions, type RuleName, type RulesInput, type SyntaxName } from "../defineStylistic/index.ts"
+import { configurationError } from "../utils/configurationError/index.ts"
 
 /** The package, as a configuration names it in `plugins`; a string rather than the plugin itself, since the plugin's entry exports this module and Stylelint resolves the name from the directory of the configuration, which is inside the package. */
 const PLUGIN = `@stylistic/stylelint-plugin`
@@ -146,17 +147,23 @@ function preset (table: RulesInput, globals: GlobalOptions): Preset {
 			rules?: RulesInput,
 			severity?: GlobalOptions[`severity`],
 			disableFix?: GlobalOptions[`disableFix`],
-		}) => preset(
-			{
-				...table,
-				...options.rules,
-			},
-			{
-				...globals,
-				...(options.severity !== undefined && { severity: options.severity }),
-				...(options.disableFix !== undefined && { disableFix: options.disableFix }),
-			},
-		),
+		} = {}) => {
+			let unknown = Object.keys(options).filter((key) => key !== `rules` && key !== `severity` && key !== `disableFix`)
+
+			if (unknown.length > 0) throw configurationError(`extend() takes only "rules", "severity" and "disableFix"; ${unknown.map((key) => `"${key}"`).join(`, `)} ${unknown.length === 1 ? `is` : `are`} not one of them. Set any other Stylelint field, "languageOptions" or "referenceFiles" among them, in the configuration beside "extends".`)
+
+			return preset(
+				{
+					...table,
+					...options.rules,
+				},
+				{
+					...globals,
+					...(options.severity !== undefined && { severity: options.severity }),
+					...(options.disableFix !== undefined && { disableFix: options.disableFix }),
+				},
+			)
+		},
 	})
 
 	return config as Preset
