@@ -109,9 +109,9 @@ const PRESET_GLOBALS = { severity: `error` } as const satisfies GlobalOptions
 /** The syntaxes the preset projects the table under, each over the files of its extension; a project that writes another syntax names it through `defineStylisticOverride`. */
 const PRESET_SYNTAXES = { scss: `**/*.scss`, less: `**/*.less` } as const
 
-/** A preset as `extends` takes it, carrying `extend` to override rules across every namespace at once. The method is non-enumerable, so Stylelint reads the configuration and never the method. */
+/** A preset as `extends` takes it, carrying `customize` to override rules across every namespace at once. The method is non-enumerable, so Stylelint reads the configuration and never the method. */
 export type Preset = Config & {
-	extend: <const R extends RulesInput = Record<never, never>>(options: { rules?: R & Exact<NoInfer<R>>, severity?: GlobalOptions[`severity`], disableFix?: GlobalOptions[`disableFix`] }) => Preset,
+	customize: <const R extends RulesInput = Record<never, never>>(options: { rules?: R & Exact<NoInfer<R>>, severity?: GlobalOptions[`severity`], disableFix?: GlobalOptions[`disableFix`] }) => Preset,
 }
 
 /**
@@ -134,15 +134,15 @@ function build (table: RulesInput, globals: GlobalOptions): Config {
 }
 
 /**
- * Builds a preset and hangs `extend` on it, the method closing over the table and the globals so a chained call overrides the rules and the options of the call before it.
+ * Builds a preset and hangs `customize` on it, the method closing over the table and the globals so a chained call overrides the rules and the options of the call before it.
  * @param table - The settings by short name.
  * @param globals - The options written into every rule of the preset.
- * @returns The preset, with `extend`.
+ * @returns The preset, with `customize`.
  */
 function preset (table: RulesInput, globals: GlobalOptions): Preset {
 	let config = build(table, globals)
 
-	Object.defineProperty(config, `extend`, {
+	Object.defineProperty(config, `customize`, {
 		value: (options: {
 			rules?: RulesInput,
 			severity?: GlobalOptions[`severity`],
@@ -150,7 +150,7 @@ function preset (table: RulesInput, globals: GlobalOptions): Preset {
 		} = {}) => {
 			let unknown = Object.keys(options).filter((key) => key !== `rules` && key !== `severity` && key !== `disableFix`)
 
-			if (unknown.length > 0) throw configurationError(`extend() takes only "rules", "severity" and "disableFix"; ${unknown.map((key) => `"${key}"`).join(`, `)} ${unknown.length === 1 ? `is` : `are`} not one of them. Set any other Stylelint field, "languageOptions" or "referenceFiles" among them, in the configuration beside "extends".`)
+			if (unknown.length > 0) throw configurationError(`customize() takes only "rules", "severity" and "disableFix"; ${unknown.map((key) => `"${key}"`).join(`, `)} ${unknown.length === 1 ? `is` : `are`} not one of them. Set any other Stylelint field, "languageOptions" or "referenceFiles" among them, in the configuration beside "extends".`)
 
 			return preset(
 				{
