@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com), and 
 
 ## [Unreleased]
 
+## [6.1.0-next.2] — 2026–12–03
+
 ### Added
 
 - `configs.recommended.customize()` overrides a few rules of the recommended preset across every syntax namespace at once, and sets `severity` and `disableFix` for the plugin's rules alone, which `defaultSeverity` cannot scope. See [Configs](https://stylelint-stylistic.github.io/user-guide/configs#overriding-rules-across-every-syntax).
@@ -456,7 +458,8 @@ No meaningful changes.
 - `value-list-comma-space-before` rule.
 - `value-list-max-empty-lines` rule.
 
-[Unreleased]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v6.0.1...HEAD
+[Unreleased]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v6.1.0-next.2...HEAD
+[6.1.0-next.2]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v6.0.1...v6.1.0-next.2
 [6.0.1]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v6.0.0...v6.0.1
 [6.0.0]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v5.3.1...v6.0.0
 [5.3.1]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v5.3.0...v5.3.1
