@@ -38,7 +38,7 @@ A JavaScript configuration names the same settings through [`defineStylistic`
 
 ## Overriding rules across every syntax
 
-A JavaScript configuration can call `extend()` on the preset to override a few of its rules without restating the whole table. The method returns a new Stylelint configuration object, so put the result directly in `extends`:
+A JavaScript configuration can call `customize()` on the preset to override a few of its rules without restating the whole table. The method returns a new Stylelint configuration object, so put the result directly in `extends`:
 
 ```js
 import { configs } from "@stylistic/stylelint-plugin"
@@ -46,7 +46,7 @@ import { configs } from "@stylistic/stylelint-plugin"
 export default {
 	extends: [
 		"stylelint-config-standard",
-		configs.recommended.extend({
+		configs.recommended.customize({
 			rules: {
 				indentation: 2,
 				"string-quotes": "single",
@@ -58,9 +58,11 @@ export default {
 
 The `rules` you pass are the same short names and settings [`defineStylistic`](typed-configuration.md) takes, and each one is overridden under the core's name and under every syntax namespace at once — `indentation: 2` sets `@stylistic/indentation`, `@stylistic/scss/indentation` and `@stylistic/less/indentation` together. Only the rules you name change; the rest of the preset stands as it is. A name that is no rule of the plugin, or a setting that conflicts with another rule of the preset, is refused.
 
-Alongside `rules`, `extend()` takes `severity` and `disableFix`, written into every rule of the preset — the core's and each syntax's alike. This is the one setting `defaultSeverity` cannot express: a severity scoped to this plugin's rules alone. Both are optional and keep their preset value when left out.
+Alongside `rules`, `customize()` takes `severity` and `disableFix`, written into every rule of the preset — the core's and each syntax's alike. This is the one setting `defaultSeverity` cannot express: a severity scoped to this plugin's rules alone. Both are optional and keep their preset value when left out.
 
-`extend()` returns a preset of its own, so calls chain: `configs.recommended.extend({ rules: { indentation: 2 } }).extend({ rules: { "string-quotes": "single" } })` carries both overrides.
+Any other key is refused with a configuration error: a root Stylelint field such as `languageOptions` or `referenceFiles` belongs in the configuration beside `extends`, not in `customize()`.
+
+`customize()` returns a preset of its own, so calls chain: `configs.recommended.customize({ rules: { indentation: 2 } }).customize({ rules: { "string-quotes": "single" } })` carries both overrides.
 
 ## Your own syntaxes
 
