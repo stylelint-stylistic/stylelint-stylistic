@@ -24,7 +24,7 @@ Rename the title into a consistent format, whatever the issue is about: it s
 
 - "Fix x false positives/negatives for y", e.g. "Fix `max-line-length` false negatives for strings ending in an escaped backslash"
 - "Add x to y", e.g. "Add a fixer to `unicode-bom`"
-- "Add y", e.g. "Add `configs.customize()` beside `configs.recommended`"
+- "Add y", e.g. "Add `configs.recommended.extend()` to override rules across syntaxes"
 - "Refuse y", e.g. "Refuse a configuration whose settings conflict with each other"
 - use `*` if the issue applies to a group of rules, e.g. `block-closing-brace-*-after`
 

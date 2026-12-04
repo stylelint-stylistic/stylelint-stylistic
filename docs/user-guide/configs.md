@@ -36,6 +36,34 @@ export default {
 
 A JavaScript configuration names the same settings through [`defineStylistic`](typed-configuration.md), with the editor completing and checking them.
 
+## Overriding rules across every syntax
+
+A JavaScript configuration can call `customize()` on the preset to override a few of its rules without restating the whole table. The method returns a new Stylelint configuration object, so put the result directly in `extends`:
+
+```js
+import { configs } from "@stylistic/stylelint-plugin"
+
+export default {
+	extends: [
+		"stylelint-config-standard",
+		configs.recommended.customize({
+			rules: {
+				indentation: 2,
+				"string-quotes": "single",
+			},
+		}),
+	],
+}
+```
+
+The `rules` you pass are the same short names and settings [`defineStylistic`](typed-configuration.md) takes, and each one is overridden under the core's name and under every syntax namespace at once — `indentation: 2` sets `@stylistic/indentation`, `@stylistic/scss/indentation` and `@stylistic/less/indentation` together. Only the rules you name change; the rest of the preset stands as it is. A name that is no rule of the plugin, or a setting that conflicts with another rule of the preset, is refused.
+
+Alongside `rules`, `customize()` takes `severity` and `disableFix`, written into every rule of the preset — the core's and each syntax's alike. This is the one setting `defaultSeverity` cannot express: a severity scoped to this plugin's rules alone. Both are optional and keep their preset value when left out.
+
+Any other key is refused with a configuration error: a root Stylelint field such as `languageOptions` or `referenceFiles` belongs in the configuration beside `extends`, not in `customize()`.
+
+`customize()` returns a preset of its own, so calls chain: `configs.recommended.customize({ rules: { indentation: 2 } }).customize({ rules: { "string-quotes": "single" } })` carries both overrides.
+
 ## Your own syntaxes
 
 The preset names no syntax, so a project that writes SCSS or Less has to name the one its files are written in for the rules to read them as themselves rather than as CSS — and the package that parses them is yours to install. `defineStylisticOverride` writes the whole entry at once: the files, the package, and the same table under that namespace's names. Since the preset already sets those names over `**/*.scss` and `**/*.less`, an entry of your own only has to name the syntax:

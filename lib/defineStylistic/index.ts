@@ -51,7 +51,7 @@ type ExactSetting<K extends RuleName, Given> = Given extends readonly [infer P, 
 	: Given
 
 /** The rules as given, each checked against the rule it names, and a setting conflicting with another of the call typed with the message naming that other, so that the editor refuses it. */
-type Exact<R> = { [K in keyof R]: K extends RuleName ? (K extends string & keyof R ? ([ConflictOf<K, R>] extends [never] ? ExactSetting<K, R[K]> : R[K] & ConflictOf<K, R>) : never) : never }
+export type Exact<R> = { [K in keyof R]: K extends RuleName ? (K extends string & keyof R ? ([ConflictOf<K, R>] extends [never] ? ExactSetting<K, R[K]> : R[K] & ConflictOf<K, R>) : never) : never }
 
 /** The name an entry comes back under. */
 type Prefixed<S extends SyntaxName | undefined, K extends string> = S extends Namespace ? `@stylistic/${S}/${K}` : `@stylistic/${K}`
