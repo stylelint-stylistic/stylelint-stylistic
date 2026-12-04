@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com), and 
 
 ## [Unreleased]
 
+## [6.0.2] — 2026–12–04
+
 ### Fixed
 
 - The `recommended` preset now hands the plugin to `stylelint` as an object rather than naming the package, so a configuration that embeds `configs.recommended` resolves it under an isolated `node_modules` layout, where the package name could not be found.
@@ -453,7 +455,8 @@ No meaningful changes.
 - `value-list-comma-space-before` rule.
 - `value-list-max-empty-lines` rule.
 
-[Unreleased]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v6.0.1...HEAD
+[Unreleased]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v6.0.2...HEAD
+[6.0.2]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v6.0.1...v6.0.2
 [6.0.1]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v6.0.0...v6.0.1
 [6.0.0]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v5.3.1...v6.0.0
 [5.3.1]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v5.3.0...v5.3.1
