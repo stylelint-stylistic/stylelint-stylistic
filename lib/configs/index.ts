@@ -1,7 +1,8 @@
 import type { Config } from "stylelint"
 
-import { defineStylistic, type RuleName, type RulesInput } from "../defineStylistic/index.ts"
+import { defineStylistic, type Exact, type GlobalOptions, type RuleName, type RulesInput, type SyntaxName } from "../defineStylistic/index.ts"
 import rulesPlugins from "../plugin.ts"
+import { configurationError } from "../utils/configurationError/index.ts"
 
 /** The core rule that judges the spelling of a `@charset`, which the rules of the plugin pass over; a CSS file holding one gets a warning asking for the rule where the configuration leaves it off. */
 const CHARSET_RULE = `at-charset-rule-no-invalid`
@@ -100,22 +101,73 @@ const EXCLUDED_RULES: Record<Exclude<RuleName, keyof typeof RECOMMENDED_RULES>, 
 	"value-slash-newline-before": `the twin of \`value-slash-space-before\`, which the preset sets to \`always\`: every option of this rule would conflict with it`,
 }
 
-/**
- * The preset: the table under the core's names for every file, and under each preprocessor's namespace over the files of its syntax.
- *
- * No entry names the package its syntax is parsed with, so the preset asks of a project nothing it did not ask of itself before. A project that names `postcss-scss` over its SCSS files has them read by the `scss/` copies; one that names nothing has them read as CSS, by the core's copies, as they were before the namespaces — the copies of a namespace yield in silence wherever the family of the stylesheet reads it, so neither way is a rule refused. A project wanting its preprocessors parsed as themselves names the syntax and takes the package; the plugin asks for nothing either way.
- */
-let recommended: Config = {
-	plugins: rulesPlugins,
-	rules: {
-		[CHARSET_RULE]: true,
-		...defineStylistic({ rules: RECOMMENDED_RULES }),
-	},
-	overrides: [
-		{ files: `**/*.scss`, rules: defineStylistic({ syntax: `scss`, rules: RECOMMENDED_RULES }) },
-		{ files: `**/*.less`, rules: defineStylistic({ syntax: `less`, rules: RECOMMENDED_RULES }) },
-	],
+/** The severity the preset writes into every rule it sets, which `defaultSeverity` cannot scope to this plugin alone. */
+const PRESET_GLOBALS = { severity: `error` } as const satisfies GlobalOptions
+
+/** The syntaxes the preset projects the table under, each over the files of its extension; a project that writes another syntax names it through `defineStylisticOverride`. */
+const PRESET_SYNTAXES = { scss: `**/*.scss`, less: `**/*.less` } as const
+
+/** A preset as `extends` takes it, carrying `customize` to override rules across every namespace at once. The method is non-enumerable, so Stylelint reads the configuration and never the method. */
+export type Preset = Config & {
+	customize: <const R extends RulesInput = Record<never, never>>(options: { rules?: R & Exact<NoInfer<R>>, severity?: GlobalOptions[`severity`], disableFix?: GlobalOptions[`disableFix`] }) => Preset,
 }
+
+/**
+ * Projects the table under the core's names and every syntax's namespace, with the charset rule beside the core's and one `overrides` entry per syntax.
+ * @param table - The settings by short name.
+ * @param globals - The options written into every rule of the preset.
+ * @returns The Stylelint configuration object.
+ */
+function build (table: RulesInput, globals: GlobalOptions): Config {
+	let overrides = Object.entries(PRESET_SYNTAXES).map(([syntax, files]) => ({
+		files,
+		rules: defineStylistic({ syntax: syntax as SyntaxName, rules: table }, globals),
+	}))
+
+	return {
+		plugins: rulesPlugins,
+		rules: { [CHARSET_RULE]: true, ...defineStylistic({ rules: table }, globals) },
+		overrides,
+	}
+}
+
+/**
+ * Builds a preset and hangs `customize` on it, the method closing over the table and the globals so a chained call overrides the rules and the options of the call before it.
+ * @param table - The settings by short name.
+ * @param globals - The options written into every rule of the preset.
+ * @returns The preset, with `customize`.
+ */
+function preset (table: RulesInput, globals: GlobalOptions): Preset {
+	let config = build(table, globals)
+
+	Object.defineProperty(config, `customize`, {
+		value: (options: {
+			rules?: RulesInput,
+			severity?: GlobalOptions[`severity`],
+			disableFix?: GlobalOptions[`disableFix`],
+		} = {}) => {
+			let unknown = Object.keys(options).filter((key) => key !== `rules` && key !== `severity` && key !== `disableFix`)
+
+			if (unknown.length > 0) throw configurationError(`customize() takes only "rules", "severity" and "disableFix"; ${unknown.map((key) => `"${key}"`).join(`, `)} ${unknown.length === 1 ? `is` : `are`} not one of them. Set any other Stylelint field, "languageOptions" or "referenceFiles" among them, in the configuration beside "extends".`)
+
+			return preset(
+				{
+					...table,
+					...options.rules,
+				},
+				{
+					...globals,
+					...(options.severity !== undefined && { severity: options.severity }),
+					...(options.disableFix !== undefined && { disableFix: options.disableFix }),
+				},
+			)
+		},
+	})
+
+	return config as Preset
+}
+
+let recommended = preset(RECOMMENDED_RULES, PRESET_GLOBALS)
 
 /** The presets of the plugin, and the table the recommended one is built out of, for a configuration that projects it under another namespace or changes a setting under every name at once. */
 export let configs = { recommended, recommendedRules: RECOMMENDED_RULES }

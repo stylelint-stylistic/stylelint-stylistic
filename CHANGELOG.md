@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com), and 
 
 ## [Unreleased]
 
+### Added
+
+- `configs.recommended.customize()` overrides a few rules of the recommended preset across every syntax namespace at once, and sets `severity` and `disableFix` for the plugin's rules alone, which `defaultSeverity` cannot scope. See [Configs](https://stylelint-stylistic.github.io/user-guide/configs#overriding-rules-across-every-syntax).
+
 ## [6.0.2] — 2026–12–04
 
 ### Fixed
