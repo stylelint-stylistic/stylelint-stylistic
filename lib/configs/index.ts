@@ -1,9 +1,7 @@
 import type { Config } from "stylelint"
 
 import { defineStylistic, type RuleName, type RulesInput } from "../defineStylistic/index.ts"
-
-/** The package, as a configuration names it in `plugins`; a string rather than the plugin itself, since the plugin's entry exports this module and Stylelint resolves the name from the directory of the configuration, which is inside the package. */
-const PLUGIN = `@stylistic/stylelint-plugin`
+import rulesPlugins from "../plugin.ts"
 
 /** The core rule that judges the spelling of a `@charset`, which the rules of the plugin pass over; a CSS file holding one gets a warning asking for the rule where the configuration leaves it off. */
 const CHARSET_RULE = `at-charset-rule-no-invalid`
@@ -108,7 +106,7 @@ const EXCLUDED_RULES: Record<Exclude<RuleName, keyof typeof RECOMMENDED_RULES>, 
  * No entry names the package its syntax is parsed with, so the preset asks of a project nothing it did not ask of itself before. A project that names `postcss-scss` over its SCSS files has them read by the `scss/` copies; one that names nothing has them read as CSS, by the core's copies, as they were before the namespaces — the copies of a namespace yield in silence wherever the family of the stylesheet reads it, so neither way is a rule refused. A project wanting its preprocessors parsed as themselves names the syntax and takes the package; the plugin asks for nothing either way.
  */
 let recommended: Config = {
-	plugins: [PLUGIN],
+	plugins: rulesPlugins,
 	rules: {
 		[CHARSET_RULE]: true,
 		...defineStylistic({ rules: RECOMMENDED_RULES }),

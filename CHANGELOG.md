@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com), and 
 
 ### Fixed
 
+- The `recommended` preset now hands the plugin to `stylelint` as an object rather than naming the package, so a configuration that embeds `configs.recommended` resolves it under an isolated `node_modules` layout, where the package name could not be found.
 - The package now provides type declarations correctly.
 
 ## [6.0.1] — 2026–11–06

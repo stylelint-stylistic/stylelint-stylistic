@@ -6,6 +6,7 @@ import { describe, expect, expectTypeOf, it } from "vitest"
 
 import { pick } from "../../vitest.helpers.ts"
 import { defineStylistic, defineStylisticOverride, type Namespace, type RulesInput } from "../defineStylistic/index.ts"
+import plugin from "../index.ts"
 import factories from "../rules/index.ts"
 import { namespaces } from "../syntaxes/index.ts"
 
@@ -459,8 +460,8 @@ async function lintExtending (code: string, codeFilename: string, rules: Config[
 }
 
 describe(`the recommended preset`, () => {
-	it(`names the package in plugins, the table under the core's names in rules beside the charset rule, and one overrides entry per preprocessor naming no package`, () => {
-		expect(configs.recommended.plugins).toEqual([`@stylistic/stylelint-plugin`])
+	it(`hands the plugin to Stylelint as an object, the table under the core's names in rules beside the charset rule, and one overrides entry per preprocessor naming no package`, () => {
+		expect(configs.recommended.plugins).toStrictEqual(plugin)
 		expect(configs.recommended.rules).toEqual({ [CHARSET_RULE]: true, ...defineStylistic({ rules: configs.recommendedRules }) })
 		expect(configs.recommended.overrides).toEqual([
 			{ files: `**/*.scss`, rules: defineStylistic({ syntax: `scss`, rules: configs.recommendedRules }) },
