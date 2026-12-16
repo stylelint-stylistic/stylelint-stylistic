@@ -59,6 +59,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`never`],
@@ -92,6 +93,55 @@ testRule({
 					message: messages.rejectedClosing,
 				},
 			],
+		},
+	],
+})
+
+testRule({
+	ruleName,
+	config: [`always-single-line`],
+	customSyntax: `postcss-scss`,
+
+	accept: [
+		{
+			// Sass closes an inline comment on a form feed, which ends the line to it, so the feature is broken over lines as it is behind a line feed
+			description: `a feature a form feed inside an inline comment breaks, the parenthesis right behind the comment`,
+			code: `@media (a: 1px// keep me\f) { a { b: c; } }`,
+		},
+	],
+
+	reject: [
+		{
+			// Writing a space behind the `(` of a bare address right before a quotation mark switches how the `postcss-scss` tokenizer reads the address token and leaves the file unparsable, so the opening space is refused and only the closing one is reported
+			description: `an opening parenthesis of a bare address holding a string, whose space the rule refuses to write because it would switch how the tokenizer reads the address`,
+			code: `@media (a: url ("x" "),b" )) { b { c: d } }`,
+			fixed: `@media ( a: url ("x" "),b" ) ) { b { c: d } }`,
+			warnings: [
+				{
+					line: 1,
+					column: 9,
+					message: messages.expectedOpeningSingleLine,
+				},
+				{
+					line: 1,
+					column: 27,
+					message: messages.expectedClosingSingleLine,
+				},
+			],
+		},
+	],
+})
+
+testRule({
+	ruleName,
+	config: [`never-single-line`],
+	customSyntax: `postcss-scss`,
+
+	accept: [
+		{
+			// Sass closes an inline comment on a form feed, which ends the line to it, so the feature is broken over lines as it is behind a line feed
+			description: `a feature a form feed inside an inline comment breaks, the spaces beside its parentheses left as written`,
+			code: `@media ( a: 1px// keep me\f ) { a { b: c; } }`,
 		},
 	],
 })

@@ -12,7 +12,7 @@ The [`fix` option](https://stylelint.io/user-guide/options#fix) can automatical
 
 ## Options
 
-`string`: `"always"|"never"`
+`string`: `"always"|"never"|"always-single-line"|"never-single-line"`
 
 ### `"always"`
 
@@ -52,4 +52,58 @@ The following patterns are _not_ considered problems:
 
 ```css
 @media (max-width: 300px) {}
+```
+
+### `"always-single-line"`
+
+There _must always_ be a single space inside the parentheses of single-line media features.
+
+The following patterns are considered problems:
+
+```css
+@media (max-width: 300px) {}
+```
+
+```css
+@media (max-width: 300px ) {}
+```
+
+The following patterns are _not_ considered problems:
+
+```css
+@media ( max-width: 300px ) {}
+```
+
+```css
+@media (
+  ( width >= 768px )
+  and ( width <= 1440px )
+) {}
+```
+
+### `"never-single-line"`
+
+There _must never_ be whitespace inside the parentheses of single-line media features.
+
+The following patterns are considered problems:
+
+```css
+@media ( max-width: 300px ) {}
+```
+
+```css
+@media ( max-width: 300px) {}
+```
+
+The following patterns are _not_ considered problems:
+
+```css
+@media (max-width: 300px) {}
+```
+
+```css
+@media (
+  (width >= 768px)
+  and (width <= 1440px)
+) {}
 ```

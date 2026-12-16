@@ -38,6 +38,7 @@ export const LINENESS_RULES: Record<string, [text: Text, speaksOfABreak: boolean
 	"function-comma-space-before": [`call`, false],
 	"function-parentheses-newline-inside": [`call`, true],
 	"function-parentheses-space-inside": [`call`, false],
+	"media-feature-parentheses-space-inside": [`call`, false],
 	"media-query-list-comma-newline-after": [`statement`, true],
 	"media-query-list-comma-newline-before": [`statement`, true],
 	"media-query-list-comma-space-after": [`statement`, false],

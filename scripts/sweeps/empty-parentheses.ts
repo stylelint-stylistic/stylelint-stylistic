@@ -65,7 +65,7 @@ const corpus: Sweep[`corpus`] = multiply({ place: keysOf(PLACES), run: keysOf(RU
 const configs: Sweep[`configs`] = ([
 	[`function-parentheses-newline-inside`, [`always`, `always-multi-line`, `never-multi-line`]],
 	[`function-parentheses-space-inside`, [`always`, `never`, `always-single-line`, `never-single-line`]],
-	[`media-feature-parentheses-space-inside`, [`always`, `never`]],
+	[`media-feature-parentheses-space-inside`, [`always`, `never`, `always-single-line`, `never-single-line`]],
 ] as [string, unknown[]][]).flatMap(([rule, primaries]) => primaries.map((primary) => ({ rule, primary })))
 
 export { configs, corpus, name }

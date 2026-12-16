@@ -48,6 +48,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`never`],
@@ -130,6 +131,19 @@ testRule({
 			line: 2,
 			column: 1,
 			message: messages.rejectedClosing,
+		},
+	],
+})
+
+testRule({
+	ruleName,
+	config: [`always-single-line`],
+	customSyntax: `postcss-less`,
+
+	accept: [
+		{
+			description: `a feature whose inline comment runs on past the closing parenthesis, which is passed over as a comment's own`,
+			code: `@media (a: 1px// keep me\f) { a { b: c; } }`,
 		},
 	],
 })

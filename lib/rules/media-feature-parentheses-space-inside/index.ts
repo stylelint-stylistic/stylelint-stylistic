@@ -1,15 +1,19 @@
+import type { AtRule } from "postcss"
 import valueParser, { type FunctionNode } from "postcss-value-parser"
 import stylelint from "stylelint"
 
 import { MEDIA_AT_RULE, SPACE_OR_TAB } from "../../regexps.ts"
 import { css } from "../../syntaxes/css/index.ts"
+import type { InlineCommentReading, Syntax } from "../../syntaxes/index.ts"
 import { applyEditsFromEnd, type Edit } from "../../utils/applyEditsFromEnd/index.ts"
 import { atRuleParamIndex } from "../../utils/atRuleParamIndex/index.ts"
+import { closesAnInlineComment } from "../../utils/closesAnInlineComment/index.ts"
 import { defineMessages, defineRule, type RuleScope } from "../../utils/defineRule/index.ts"
-import { findCommentSpanAt, findCommentSpanHolding } from "../../utils/findCommentSpans/index.ts"
+import { findCommentSpanAt, findCommentSpanHolding, type CommentSpan } from "../../utils/findCommentSpans/index.ts"
 import { getRuleDocUrl } from "../../utils/getRuleDocUrl/index.ts"
 import { hideParenthesesInUrlStrings } from "../../utils/hideParenthesesInUrlStrings/index.ts"
 import { hideQuotesInComments } from "../../utils/hideQuotesInComments/index.ts"
+import { isSingleLineString } from "../../utils/isSingleLineString/index.ts"
 import { opensAnAddress } from "../../utils/opensAnAddress/index.ts"
 import { quotesItsAddress } from "../../utils/quotesItsAddress/index.ts"
 import { report } from "../../utils/report/index.ts"
@@ -27,6 +31,10 @@ const MESSAGES = defineMessages({
 	rejectedOpening: `Unexpected whitespace after "("`,
 	expectedClosing: `Expected single space before ")"`,
 	rejectedClosing: `Unexpected whitespace before ")"`,
+	expectedOpeningSingleLine: `Expected single space after "(" in a single-line media feature`,
+	rejectedOpeningSingleLine: `Unexpected whitespace after "(" in a single-line media feature`,
+	expectedClosingSingleLine: `Expected single space before ")" in a single-line media feature`,
+	rejectedClosingSingleLine: `Unexpected whitespace before ")" in a single-line media feature`,
 })
 
 export let meta = {
@@ -67,8 +75,81 @@ function closingEdit (node: FunctionNode, text: string): Edit {
 	return { start: end - node.after.length, end, text }
 }
 
-/** `always` a single space inside the parentheses, `never` no whitespace. */
-export type PrimaryOption = `always` | `never`
+/**
+ * Asks whether a media feature or a call in one is written on one line, reading the pair as the file spells it, nested pairs included.
+ * @param params - The at-rule's parameters.
+ * @param node - The media feature or the call.
+ * @param comments - The params' comment spans, both kinds.
+ * @returns True where no line break and no inline comment the syntax closes stand inside.
+ */
+function isSingleLinePair (params: string, node: FunctionNode, comments: CommentSpan[]): boolean {
+	return isSingleLineString(params.slice(node.sourceIndex, node.sourceEndIndex)) && !closesAnInlineComment(node, comments)
+}
+
+/** A problem of one pair: what to say, where, and the edit the fix writes. */
+type Problem = WriteCandidate & { message: string }
+
+/**
+ * The problems of the `never` forms on one pair.
+ * @param syntax - The syntax the rule is built over.
+ * @param node - The media feature or the call.
+ * @param singleLine - Whether the option is a `-single-line` form, whose messages say so.
+ * @param params - The at-rule's parameters.
+ * @param reading - The `//` comment reading.
+ * @param indexBoost - Where the parameters start in the at-rule.
+ * @param messages - The rule's messages.
+ * @returns The problems, the opening one first.
+ */
+function neverProblems (syntax: Syntax, node: FunctionNode, singleLine: boolean, params: string, reading: InlineCommentReading, indexBoost: number, messages: typeof MESSAGES): Problem[] {
+	let problems: Problem[] = []
+	let openingIndex = node.sourceIndex + node.value.length + 1
+	let closingIndex = closingParenthesisIndex(node) - 1
+
+	if (SPACE_OR_TAB.test(node.before)) problems.push({ message: singleLine ? messages.rejectedOpeningSingleLine : messages.rejectedOpening, index: openingIndex + indexBoost, edits: [openingEdit(node, ``)] })
+
+	// The fix would take the `)` into a `//` comment
+	if (SPACE_OR_TAB.test(node.after)) problems.push({ message: singleLine ? messages.rejectedClosingSingleLine : messages.rejectedClosing, index: closingIndex + indexBoost, edits: syntax.endsWithInlineComment(params.slice(0, node.sourceEndIndex - 1 - node.after.length), reading) ? undefined : [closingEdit(node, ``)] })
+
+	return problems
+}
+
+/**
+ * The problems of `always-single-line` on one pair, which asks each side for exactly one space.
+ * @param node - The media feature or the call.
+ * @param params - The at-rule's parameters.
+ * @param atRule - The at-rule, which the address guard reads.
+ * @param reading - The `//` comment reading.
+ * @param enclosesOneRun - Whether the pair holds nothing, its run answering for both sides.
+ * @param indexBoost - Where the parameters start in the at-rule.
+ * @param messages - The rule's messages.
+ * @returns The problems, the opening one first.
+ */
+function alwaysSingleLineProblems (node: FunctionNode, params: string, atRule: AtRule, reading: InlineCommentReading, enclosesOneRun: boolean, indexBoost: number, messages: typeof MESSAGES): Problem[] {
+	let problems: Problem[] = []
+	let openingIndex = node.sourceIndex + node.value.length + 1
+	let closingIndex = closingParenthesisIndex(node) - 1
+	let opening = openingEdit(node, ` `)
+
+	// The guard of `always`, asked only where the write adds a space in front of a quotation mark; a run rewritten from another whitespace keeps one there
+	if (
+		node.before !== ` `
+		&& (node.before !== ``
+			|| !(
+				params[openingIndex] === `"`
+				|| params[openingIndex] === `'`
+			)
+			|| !editsRereadAnAddress(params, [opening], reading, atRule))
+	) {
+		problems.push({ message: messages.expectedOpeningSingleLine, index: openingIndex + indexBoost, edits: [opening] })
+	}
+
+	if (node.after !== ` ` && !enclosesOneRun) problems.push({ message: messages.expectedClosingSingleLine, index: closingIndex + indexBoost, edits: [closingEdit(node, ` `)] })
+
+	return problems
+}
+
+/** `always` a single space inside the parentheses, `never` no whitespace; the `-single-line` forms in a single-line media feature only. */
+export type PrimaryOption = `always` | `never` | `always-single-line` | `never-single-line`
 
 /**
  * Requires a single space or disallows whitespace inside the parentheses of media features.
@@ -83,7 +164,7 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 	return (root, result) => {
 		let validOptions = validateOptions(result, ruleName, {
 			actual: primary,
-			possible: [`always`, `never`],
+			possible: [`always`, `never`, `always-single-line`, `never-single-line`],
 		})
 
 		if (!validOptions) return
@@ -97,7 +178,7 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 			let comments = syntax.commentSpans(params, atRule, result)
 
 			// Reported once the walk is done: a write into a call's parentheses can switch which word a later `(` pops, and so whether it opens an address's token, which is asked of every write the run gives together
-			let problems: (WriteCandidate & { message: string })[] = []
+			let problems: Problem[] = []
 
 			// Edits at positions, since the value parser prints `/*/` as `/**/`; no two name one span, since a pair holding nothing has an empty `after` and an unclosed feature is passed over
 			let edits: Edit[] = []
@@ -127,12 +208,11 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 					let closingIndex = closingParenthesisIndex(node) - 1
 					// A pair holding no node encloses one run of the tokenizer's whitespace, `splitSpaceNodesAtWords` having carried any other control character into a node, and the value parser hands that run back whole as `before` and never as `after`: the closing question is the opening one, and asking it again reported a half the opening fix had settled and wrote another space every run. Under `never` no guard is wanted, since an empty `after` is whitespace to nobody.
 					let enclosesOneRun = node.nodes.length === 0
+					// A `-single-line` option asks nothing of a pair broken over lines or holding an inline comment the syntax closes there: the walk goes on inside, where a nested pair may still be single-line
+					if (primary.endsWith(`-single-line`) && !isSingleLinePair(params, node, comments)) return
 					// Under either option, the walk reads every call of the params, and a name the compilers read as no address is one the tokenizer can still take a url token by: the run behind the `(` holds the character deciding that, and a run holding a break, which `never` empties whole, can make parentheses one plain token that pushes none of the words inside, so every write is asked once the walk is done whether it switches the reading, and one that does is refused and its warning stands
-					if (primary === `never`) {
-						if (SPACE_OR_TAB.test(node.before)) problems.push({ message: messages.rejectedOpening, index: openingIndex + indexBoost, edits: [openingEdit(node, ``)] })
-
-						// The fix would take the `)` into a `//` comment
-						if (SPACE_OR_TAB.test(node.after)) problems.push({ message: messages.rejectedClosing, index: closingIndex + indexBoost, edits: syntax.endsWithInlineComment(params.slice(0, node.sourceEndIndex - 1 - node.after.length), reading) ? undefined : [closingEdit(node, ``)] })
+					if (primary === `never` || primary === `never-single-line`) {
+						problems.push(...neverProblems(syntax, node, primary === `never-single-line`, params, reading, indexBoost, messages))
 					}
 					else if (primary === `always`) {
 						let opening = openingEdit(node, ` `)
@@ -149,6 +229,9 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 						}
 
 						if (node.after === `` && !enclosesOneRun) problems.push({ message: messages.expectedClosing, index: closingIndex + indexBoost, edits: [closingEdit(node, ` `)] })
+					}
+					else if (primary === `always-single-line`) {
+						problems.push(...alwaysSingleLineProblems(node, params, atRule, reading, enclosesOneRun, indexBoost, messages))
 					}
 				}
 			})

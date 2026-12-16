@@ -42,7 +42,7 @@ const RULE_OPTIONS: Record<string, unknown[]> = {
 	"media-feature-colon-space-after": [`always`, `never`],
 	"media-feature-colon-space-before": [`always`, `never`],
 	"media-feature-name-case": [`lower`, `upper`],
-	"media-feature-parentheses-space-inside": [`always`, `never`],
+	"media-feature-parentheses-space-inside": [`always`, `never`, `always-single-line`, `never-single-line`],
 	"media-feature-range-operator-space-after": [`always`, `never`],
 	"media-feature-range-operator-space-before": [`always`, `never`],
 	"media-feature-slash-space-after": [`always`, `never`],
