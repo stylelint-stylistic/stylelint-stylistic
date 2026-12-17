@@ -31,4 +31,4 @@ A branch named `release-<suffix>` publishes a prerelease instead, e.g. `releas
 
 ## Publishing the documentation
 
-A release publishes the site by itself. Between releases, a correction of the documentation reaches the site through the `deploy-docs` branch: open a pull request from `main` to it and merge it, and the [Docs workflow](https://github.com/stylelint-stylistic/stylelint-stylistic/actions/workflows/docs.yaml) builds the site from the branch and publishes it. The workflow can also be started by hand from the Actions tab.
+A stable release publishes the site by itself; a prerelease leaves it as it is. Between releases, a correction of the documentation reaches the site through the `deploy-docs` branch: open a pull request from `main` to it and merge it, and the [Docs workflow](https://github.com/stylelint-stylistic/stylelint-stylistic/actions/workflows/docs.yaml) builds the site from the branch and publishes it. The workflow can also be started by hand from the Actions tab.

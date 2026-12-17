@@ -27,5 +27,7 @@ jobs:
 
   docs:
     needs: release
+    # The site documents the stable version, so a prerelease must not replace it: only the `release` branch deploys, not `release-<suffix>`.
+    if: github.ref_name == 'release'
     uses: ./.github/workflows/docs.yaml
     secrets: inherit
