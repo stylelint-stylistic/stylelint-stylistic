@@ -70,12 +70,13 @@ describe(`writePrintedText`, () => {
 		expect(node.value).toBe(`0  1px`)
 	})
 
-	it(`writes the selector itself where the syntax keeps the comment in no raw`, () => {
+	it(`writes the selector's raw copy where postcss-less keeps comments out of the selector`, () => {
 		let node = lessRule(`a // c\n, b {}`)
 
 		writePrintedText(node, `a // c\r\n, b`)
 
-		expect(node.selector).toBe(`a // c\r\n, b`)
+		expect(node.selector).toBe(`a \n, b`)
+		expect(node.raws.selector?.raw).toBe(`a // c\r\n, b`)
 		expect(node.toString()).toBe(`a // c\r\n, b {}`)
 	})
 

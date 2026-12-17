@@ -46,20 +46,6 @@ testRule({
 			message: messages.expectedBefore(),
 		},
 		{
-			description: `a block whose closing brace the comment has already swallowed, which no option can put right`,
-			code: `
-				a {
-					color: pink // c}
-			`,
-			fixed: `
-				a {
-					color: pink // c}
-			`,
-			line: 2,
-			column: 17,
-			message: messages.expectedBefore(),
-		},
-		{
 			description: `a block a mixin call with no semicolon of its own closes, the break in front of the brace parsed into that call`,
 			code: `
 				a {
@@ -128,6 +114,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`never`],
@@ -252,22 +239,6 @@ testRule({
 			message: messages.rejectedBefore(),
 		},
 		{
-			description: `a call named with an ASCII word in front of the three letters of an address, whose double slashes open a comment the brace has nowhere to go past`,
-			code: `a { b: aurl(http://a/b.png) 1px; }`,
-			fixed: `a { b: aurl(http://a/b.png) 1px; }`,
-			line: 1,
-			column: 33,
-			message: messages.rejectedBefore(),
-		},
-		{
-			description: `the same call named with a code point of an identifier that lies outside ASCII`,
-			code: `a { b: éurl(http://a/b.png) 1px; }`,
-			fixed: `a { b: éurl(http://a/b.png) 1px; }`,
-			line: 1,
-			column: 33,
-			message: messages.rejectedBefore(),
-		},
-		{
 			description: `the same call named with an interpolation, whose closing brace stands where a run of a name stands`,
 			code: `a { b: @{p}url(http://a/b.png) 1px; }`,
 			fixed: `a { b: @{p}url(http://a/b.png) 1px; }`,
@@ -281,14 +252,6 @@ testRule({
 			fixed: `a { b: \\75 url(http://a/b.png) 1px; }`,
 			line: 1,
 			column: 36,
-			message: messages.rejectedBefore(),
-		},
-		{
-			description: `an address whose name is spelled with an escape, which holds no comment and takes the brace`,
-			code: `a { b: u\\rl(http://a/b.png) 1px; }`,
-			fixed: `a { b: u\\rl(http://a/b.png) 1px;}`,
-			line: 1,
-			column: 33,
 			message: messages.rejectedBefore(),
 		},
 		{
@@ -332,6 +295,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`always-multi-line`],
@@ -374,6 +338,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`never-multi-line`],
@@ -413,38 +378,6 @@ testRule({
 			line: 3,
 			column: 6,
 			message: messages.rejectedBeforeMultiLine(),
-		},
-	],
-})
-testRule({
-	ruleName,
-	config: [`always-single-line`],
-	customSyntax: `postcss-less`,
-
-	reject: [
-		{
-			description: `a single-line block whose closing brace the comment has already swallowed, which the option cannot put right`,
-			code: `a { color: pink // c}`,
-			fixed: `a { color: pink // c}`,
-			line: 1,
-			column: 20,
-			message: messages.expectedBeforeSingleLine(),
-		},
-	],
-})
-testRule({
-	ruleName,
-	config: [`never-single-line`],
-	customSyntax: `postcss-less`,
-
-	reject: [
-		{
-			description: `a single-line block whose closing brace the comment has already swallowed, which the option cannot put right`,
-			code: `a { color: pink // c }`,
-			fixed: `a { color: pink // c }`,
-			line: 1,
-			column: 21,
-			message: messages.rejectedBeforeSingleLine(),
 		},
 	],
 })

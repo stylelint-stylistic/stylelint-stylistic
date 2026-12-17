@@ -124,6 +124,7 @@ export type TextOptions = {
 	lead?: number,
 	taken?: Set<number>,
 	lastBreakWritten?: boolean,
+	endsALine?: boolean,
 }
 
 /**

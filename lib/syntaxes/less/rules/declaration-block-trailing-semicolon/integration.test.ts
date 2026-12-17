@@ -52,15 +52,15 @@ testRule({
 	],
 })
 
-// The neighbor's fix is off, so the break it asks for could only be this rule's write, and the file and this rule's warning are asserted directly: the neighbor reads the comment's semicolon as well.
+// The neighbor's fix is off, so the break it asks for could only be this rule's write, and the file and this rule's warning are asserted directly.
 describe(`a semicolon in the text of an inline comment ending the value`, () => {
-	it(`is left in the comment where the namespace's rule asks for a break in front of the semicolon, which would take it out`, async () => {
+	it(`stays in the comment, with the break the namespace's rule asks for written behind it and the semicolon it closes the declaration on behind that`, async () => {
 		let code = `a {\n\tb: c // ;\n}\n`
 		let rules = { [ruleName]: `always`, [newlineBeforeRuleName]: [`always`, { disableFix: true }] }
 		let result = await stylelint.lint({ code, config: { plugins, rules }, customSyntax: `postcss-less`, fix: true })
 
-		expect(result.code).toBe(code)
-		expect(result.results[0]?.warnings.filter((warning) => warning.rule === ruleName).map((warning) => ({ line: warning.line, column: warning.column, text: warning.text }))).toEqual([{ line: 2, column: 8, text: messages.expected }])
+		expect(result.code).toBe(`a {\n\tb: c // ;\n;\n}\n`)
+		expect(result.results[0]?.warnings.filter((warning) => warning.rule === ruleName).map((warning) => ({ line: warning.line, column: warning.column, text: warning.text }))).toEqual([])
 	})
 })
 

@@ -12,11 +12,11 @@ testRule({
 
 	reject: [
 		{
-			description: `a comma behind a double slash whose first character an escape spells, which opens no comment`,
-			code: `a { b: c\\//d 1px,2px; }`,
-			fixed: `a { b: c\\//d 1px, 2px; }`,
+			description: `a comma in a value with an escaped slash before another slash`,
+			code: `a { b: c\\/ / d 1px,2px; }`,
+			fixed: `a { b: c\\/ / d 1px, 2px; }`,
 			line: 1,
-			column: 17,
+			column: 19,
 			message: messages.expectedAfter(),
 		},
 	],

@@ -170,7 +170,7 @@ testRule({
 			code: `@v: : .5px;`,
 			fixed: `@v: : 0.5px;`,
 			line: 1,
-			column: 9,
+			column: 7,
 			message: messages.expected,
 		},
 	],

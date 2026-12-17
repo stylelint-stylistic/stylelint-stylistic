@@ -175,6 +175,19 @@ function endsOnSemicolon (node: ChildNode, raws: HeldRaw[], flagIsCommentText: b
 }
 
 /**
+ * Asks whether the node is closed by a semicolon, including one Less reads from a trailing comment.
+ * @param syntax - The syntax the rule is built over.
+ * @param node - The node closing the block.
+ * @param raws - The raws behind the node.
+ * @param flagIsCommentText - Whether the flag's semicolon is the text of an inline comment.
+ * @param result - The Stylelint result.
+ * @returns True where it is.
+ */
+function hasSemicolon (syntax: Syntax, node: AtRule | Declaration, raws: HeldRaw[], flagIsCommentText: boolean, result: PostcssResult): boolean {
+	return endsOnSemicolon(node, raws, flagIsCommentText) || syntax.trailingCommentSemicolon(node, result) !== null
+}
+
+/**
  * Finds the last semicolon of a raw's code that `no-extra-semicolons` leaves in the same run.
  * @param raw - The raw behind the node.
  * @param result - The Stylelint result, which holds the configuration.
@@ -188,13 +201,14 @@ function lastLeftIn (raw: HeldRaw, result: PostcssResult): number | undefined {
  * Returns the index of the last semicolon behind the node closing the block that `no-extra-semicolons` leaves in the same run.
  *
  * `raws.semicolon` covers only the semicolon right behind the node; further ones sit in a following comment's `raws.before` or the block's `raws.after`. One that rule takes out of `raws.before` or `raws.after` is passed over whichever side of it this one is listed, so the warning, and the disable comment read on its line, stand on a semicolon that stays either way; one in the code a `//` comment holds is not asked about. The index is counted in the file, as `report` reads it, so it may reach past the node's end; a raw another rule rewrote in the same `--fix` pass shifts it.
+ * @param syntax - The syntax the rule is built over.
  * @param node - The node closing the block.
  * @param result - The Stylelint result, which {@link offsetsOf} reads the syntax from.
  * @param raws - The raws behind the node.
  * @param flagIsCommentText - Whether the flag's semicolon is the text of a `//` comment.
  * @returns The index from the node's start, or undefined without a semicolon.
  */
-function trailingSemicolonIndex (node: ChildNode, result: PostcssResult, raws: HeldRaw[], flagIsCommentText: boolean): number | undefined {
+function trailingSemicolonIndex (syntax: Syntax, node: ChildNode, result: PostcssResult, raws: HeldRaw[], flagIsCommentText: boolean): number | undefined {
 	let offsets = offsetsOf(node, result)
 	let holder = raws.findLast((raw) => lastLeftIn(raw, result) !== undefined)
 	// A semicolon with no place in the file, or behind a node with none, is reported at the node's end, as a missing one is
@@ -203,7 +217,7 @@ function trailingSemicolonIndex (node: ChildNode, result: PostcssResult, raws: H
 	if (holder) return offsets && holder.start !== undefined ? holder.start + (lastLeftIn(holder, result) as number) - offsets.start : nodeEnd
 
 	// The flag's semicolon is the first behind the node, so it is asked last; PostCSS ends a declaration's span on it, `postcss-styled-syntax` on the value in front of it, so it is found in the text from the span's last character on, past the whitespace in front of it
-	if (!node.parent?.raws.semicolon || flagIsCommentText) return undefined
+	if (!node.parent?.raws.semicolon || flagIsCommentText) return syntax.trailingCommentSemicolon(node, result) ?? undefined
 
 	if (!offsets) return nodeEnd
 
@@ -229,7 +243,7 @@ function withoutTheSemicolonsOfCode (raw: HeldRaw): string {
 }
 
 /**
- * Removes every semicolon behind the node, in the flag and in the raws, and the whitespace in front of the flag's own.
+ * Removes every semicolon behind the node, in the flag and in the raws, and the whitespace in front of the flag's own, and the semicolon Less ends the node on where the parser kept it in a `//` comment's text.
  *
  * Removing the flag's alone left one in a raw, which the next parse read as the flag's. The whitespace outlived the semicolon whenever a `declaration-block-semicolon-*-before` rule was listed first; in front of a semicolon in a raw it is a comment's layout and stays. Behind an inline comment nothing is trimmed, and a semicolon in its text or in a comment the code holds stays.
  * @param syntax - The syntax the rule is built over.
@@ -242,6 +256,12 @@ function takeTheTrailingSemicolonsAway (syntax: Syntax, node: AtRule | Declarati
 	let { parent } = node
 
 	if (!parent) throw new Error(`The node must stand in a block`)
+
+	let commentSemicolon = syntax.trailingCommentSemicolon(node, result)
+	let read = commentSemicolon === null ? `` : syntax.read(node)
+	let index = commentSemicolon === null || !isDeclaration(node) ? -1 : commentSemicolon - node.prop.length - (node.raws.between ?? ``).length
+
+	if (index >= 0 && index < read.length) syntax.write(node, read.slice(0, index) + read.slice(index + 1))
 
 	if (parent.raws.semicolon) {
 		if (syntax.writesIntoInlineComment(node, result)) {
@@ -511,9 +531,9 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 
 			let flagIsCommentText = syntax.closingSemicolonIsCommentText(node, result)
 			let raws = rawsBehind(syntax, node, result, flagIsCommentText)
-			let hasSemicolon = endsOnSemicolon(node, raws, flagIsCommentText)
+			let hasSemicolonForNode = hasSemicolon(syntax, node, raws, flagIsCommentText, result)
 			// `never` asks for the semicolon's place, since the block can end on one the flag does not cover
-			let trailingSemicolon = primary === `never` ? trailingSemicolonIndex(node, result, raws, flagIsCommentText) : undefined
+			let trailingSemicolon = primary === `never` ? trailingSemicolonIndex(syntax, node, result, raws, flagIsCommentText) : undefined
 			let ignoreSingleDeclaration = optionsMatches(
 				secondaryOptions,
 				`ignore`,
@@ -525,7 +545,7 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 
 			let message
 
-			if (primary === `always` && !hasSemicolon) message = messages.expected
+			if (primary === `always` && !hasSemicolonForNode) message = messages.expected
 			else if (primary === `never` && trailingSemicolon !== undefined) message = messages.rejected
 
 			// Under `never` the warning stands on the semicolon; under `always` at the node's end
@@ -554,7 +574,7 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 					ruleName,
 					...(isFixable(syntax, node, primary, spelledBetween, result, flagIsCommentText, runLeftInFront(syntax, node, result, whitespace, atRuleHoldsTheBlockAfter || blockRun !== ``), raws, trailingRun) && {
 						fix: (): void => {
-							if (primary === `always` && !hasSemicolon) {
+							if (primary === `always` && !hasSemicolonForNode) {
 								parent.raws.semicolon = true
 
 								// The trailing whitespace goes to the block first, so the space lands in front of the semicolon; where a semicolon closed the at-rule at the parse, the at-rule holds none of that run and the block's raw holds it already — a shape one copy of the rule reaches no longer, since the semicolon it cleared in the same pass was a second copy's

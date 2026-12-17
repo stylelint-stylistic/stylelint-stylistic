@@ -17,7 +17,7 @@ describe(`atRuleHead`, () => {
 	it(`an inline comment the Less parser leaves in the params behind a mixin call, cut off the head and opening the swallowed lines`, () => {
 		expect(check(`a {\n\t.m()\n\t// c\n}`, less)).toEqual({ head: `@m()`, swallowedLines: `\n\t// c` })
 		expect(check(`a {\n\t.m() // c\n\t// d\n}`, less)).toEqual({ head: `@m()`, swallowedLines: ` // c\n\t// d` })
-		expect(check(`a {\n\t.m()\n\t// c;\n}`, less)).toEqual({ head: `@m()`, swallowedLines: `\n\t// c` })
+		expect(check(`a {\n\t.m()\n\t// c;\n}`, less)).toEqual({ head: `@m()`, swallowedLines: `\n\t// c;` })
 	})
 
 	it(`the same comment behind a call written without parentheses, the params made of the comment alone and the break filed behind the name`, () => {

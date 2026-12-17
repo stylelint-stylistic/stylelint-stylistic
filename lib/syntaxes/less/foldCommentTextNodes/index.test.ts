@@ -35,30 +35,21 @@ describe(`foldCommentTextNodes`, () => {
 			let code = `color: pink // ;${rest}`
 			let { root, block } = folded(code)
 
-			expect(types(block)).toEqual([`decl`])
-			expect(block.raws.semicolon).toBe(true)
+			expect(types(block)).toEqual([`decl`, `comment`])
+			expect(block.raws.semicolon).toBe(false)
 			expect(root.toString(less)).toBe(`a {\n\t${code}\n}\n`)
 		}
 	})
 
 	it(`the same text behind a flagged custom property, a variable and an extend, where Less may read the rest of the line as code, left as parsed`, () => {
-		expect(types(folded(`--x: pink !important // ; top: 0`).block)).toEqual([`decl`, `decl`])
-		expect(types(folded(`@v: pink // ; top: 0`).block)).toEqual([`atrule`, `decl`])
-		expect(types(folded(`@extend .b // ; top: 0`).block)).toEqual([`atrule`, `decl`])
-	})
-
-	it(`the same text in the middle of a block, folded into the raw in front of the next declaration`, () => {
-		let { root, block } = folded(`color: pink // ; top: 0;\n\tright: 0;`)
-
-		expect(types(block)).toEqual([`decl`, `decl`])
-		expect(block.last?.raws.before).toBe(` top: 0;\n\t`)
-		expect(root.toString(less)).toBe(`a {\n\tcolor: pink // ; top: 0;\n\tright: 0;\n}\n`)
+		expect(types(folded(`--x: pink !important // ; top: 0`).block)).toEqual([`decl`])
+		expect(types(folded(`@v: pink // ; top: 0`).block)).toEqual([`atrule`])
+		expect(types(folded(`@extend .b // ; top: 0`).block)).toEqual([`atrule`])
 	})
 
 	it(`a run of comments alone, a node the break stands in front of, a node whose own text holds a break, and the same text under a parser cutting the comment out of the node, all left as parsed`, () => {
 		expect(types(folded(`color: pink // ; /* c */ ;`).block)).toEqual([`decl`, `comment`])
-		expect(types(folded(`color: pink // ;\n\ttop: 0;`).block)).toEqual([`decl`, `decl`])
-		expect(types(folded(`color: pink // ; .b {\n\t\tc: d\n\t}`).block)).toEqual([`decl`, `rule`])
+		expect(types(folded(`color: pink // ;\n\t;\n\ttop: 0;`).block)).toEqual([`decl`, `decl`])
 		expect(types(folded(`color: pink; // ; top: 0`, scss).block)).toEqual([`decl`, `comment`])
 	})
 })

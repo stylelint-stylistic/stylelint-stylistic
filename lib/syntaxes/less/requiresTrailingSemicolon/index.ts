@@ -5,13 +5,15 @@ import type { PostcssResult } from "stylelint"
 import { isInlineComment } from "../../../preprocessor/isInlineComment/index.ts"
 import { printedText } from "../../../preprocessor/printedText/index.ts"
 import { inlineCommentReading } from "../../../preprocessor/readsInlineComments/index.ts"
-import { WHITESPACE_OR_NOTHING } from "../../../regexps.ts"
+import { LEADING_SPACES_AND_TABS, WHITESPACE_OR_NOTHING } from "../../../regexps.ts"
 import { blankComments } from "../../../utils/blankComments/index.ts"
 import { findCommentSpans } from "../../../utils/findCommentSpans/index.ts"
 import { hasBlock } from "../../../utils/hasBlock/index.ts"
 import { isCustomProperty } from "../../../utils/isCustomProperty/index.ts"
+import { nodeString } from "../../../utils/nodeString/index.ts"
 import { nodeSyntax } from "../../../utils/nodeSyntax/index.ts"
 import { isAtRule, isComment, isDeclaration, isSyntax } from "../../../utils/typeGuards/index.ts"
+import { readsTheComment } from "../closingSemicolonIsCommentText/index.ts"
 import { isLessDetachedRulesetCall } from "../isLessDetachedRulesetCall/index.ts"
 
 /** The verdict of {@link readsAsLess}, per syntax. */
@@ -116,4 +118,34 @@ export function requiresTrailingSemicolon (node: Node, result: PostcssResult): b
 	if (!asked) return false
 
 	return readsAsLess(nodeSyntax(node, result))
+}
+
+/**
+ * Finds the first semicolon Less reads as code in a `//` comment behind the node's value, which ends the node there though the parser kept it in the text.
+ *
+ * Less skips such a comment only where it reads a value with its entities; behind a custom property whose value its comment-and-entity loop cannot consume whole, a variable or another at-rule, it reads on with a reader that knows no `//`, so the first semicolon behind the comment's opening ends the node. A node whose comment Less does skip holds no such semicolon.
+ * @param node - The node.
+ * @param result - The result, whose syntax says what opens a comment.
+ * @returns The index in the node's print, or null.
+ */
+export function trailingCommentSemicolon (node: Node, result: PostcssResult): number | null {
+	if (!(isAtRule(node) || isDeclaration(node))) return null
+	if (readsTheComment(node, result)) return null
+
+	let text = nodeString(node, result)
+
+	for (let span of findCommentSpans(text, inlineCommentReading(node, result))) {
+		if (!span.isInline) continue
+
+		let semicolon = text.indexOf(`;`, span.start)
+
+		if (semicolon !== -1 && semicolon < span.end) return semicolon
+
+		let gap = text.slice(span.end)
+		let spaces = (gap.match(LEADING_SPACES_AND_TABS)?.[0] ?? ``).length
+
+		if (gap[spaces] === `;`) return span.end + spaces
+	}
+
+	return null
 }

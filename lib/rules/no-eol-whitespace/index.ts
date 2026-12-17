@@ -7,13 +7,14 @@ import type { Syntax } from "../../syntaxes/index.ts"
 import { defineMessages, defineRule, type RuleScope } from "../../utils/defineRule/index.ts"
 import { fixDisabledOnLine, fixDisabledRanges } from "../../utils/fixDisabledOnLine/index.ts"
 import { getRuleDocUrl } from "../../utils/getRuleDocUrl/index.ts"
+import { hasBlock } from "../../utils/hasBlock/index.ts"
 import { optionsMatches } from "../../utils/optionsMatches/index.ts"
 import { afterSpan, beforeSpan, braceOffset, headSpan, ownSemicolonSpan, type Span, tailSpan } from "../../utils/rawSpans/index.ts"
 import { report } from "../../utils/report/index.ts"
 import type { RuleCheck } from "../../utils/ruleCheck/index.ts"
 import { semicolonsTakenAlready } from "../../utils/semicolonsTakenAlready/index.ts"
 import { straySemicolonOffsetsTaken, straySemicolonsTaken, straySemicolonsTakenBefore, straySemicolonsTakenOwn } from "../../utils/straySemicolonsTaken/index.ts"
-import { isAtRule, isComment, isDeclaration, isRule } from "../../utils/typeGuards/index.ts"
+import { isAtRule, isComment, isDeclaration, isRoot, isRule } from "../../utils/typeGuards/index.ts"
 
 import { backslashesBehindHead, backslashesBehindStatement, isEscaped } from "./escapes.ts"
 import { trimTheLastNodesEnd } from "./lastNodesEnd.ts"
@@ -167,7 +168,29 @@ function headParts (syntax: Syntax, node: AtRule | Declaration | Rule, opens: nu
 		})
 	}
 
+	// A declaration's or a bodiless at-rule's head with nothing printed behind it ends the line it stands on, so the run at its end is read as one; a whitespace-only text shares its run with the delimiters around it, which the neighbor rules settle
+	let last = parts.at(-1)
+
+	if (last && last.text !== undefined && !WHITESPACE_OR_NOTHING.test(last.text) && headEndsTheLine(node)) last.options = { ...last.options, endsALine: true }
+
 	return parts
+}
+
+/**
+ * Asks whether a node's head is the end of its line: a declaration's or a bodiless at-rule's, with no semicolon printed behind it and a break standing in the block's tail.
+ * @param node - The node.
+ * @returns True where it is.
+ */
+function headEndsTheLine (node: AtRule | Declaration | Rule): boolean {
+	if (!isDeclaration(node) && !(isAtRule(node) && !hasBlock(node))) return false
+
+	let parent = node.parent
+
+	if (!parent || node.next() || parent.raws.semicolon) return false
+
+	let behind = parent.raws.after
+
+	return typeof behind === `string` && (OPENS_WITH_LINE_BREAK_PAST_CSS_WHITESPACE.test(behind) || (isRoot(parent) && WHITESPACE_OR_NOTHING.test(behind)))
 }
 
 /**

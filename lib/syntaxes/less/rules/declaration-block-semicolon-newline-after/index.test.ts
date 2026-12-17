@@ -10,8 +10,9 @@ testRule({
 	config: [`never-multi-line`],
 	customSyntax: `postcss-less`,
 
-	accept: [
+	reject: [
 		{
+			// The declaration ends with the comment, so the semicolon on the line under it is a stray one of code, and the declaration behind it joins its line
 			description: `a declaration a semicolon of the text of its inline comment closed, a block comment carved out of that text behind it and the semicolon Less closes it on at the head of the next line`,
 			code: `
 				a {
@@ -20,18 +21,18 @@ testRule({
 					top: 0;
 				}
 			`,
-		},
-		{
-			description: `a flag this syntax reads out of the text of an inline comment, the semicolon behind it that text as well, which Less reads no semicolon in`,
-			code: `
-				a { color: red // c !important;
-				top: 0;
+			fixed: `
+				a {
+					color: pink // ; /* c */
+					;top: 0;
 				}
 			`,
+			line: 3,
+			column: 3,
+			endLine: 3,
+			endColumn: 4,
+			message: messages.rejectedAfterMultiLine(),
 		},
-	],
-
-	reject: [
 		{
 			description: `an inline comment abutting the semicolon, whose line break is what closes it, so the declaration behind it cannot join its line`,
 			code: `
@@ -99,20 +100,6 @@ testRule({
 			line: 1,
 			column: 17,
 			message: messages.rejectedAfterMultiLine(),
-		},
-	],
-})
-testRule({
-	ruleName,
-	config: [`always`],
-	customSyntax: `postcss-less`,
-
-	accept: [
-		{
-			description: `a flag this syntax reads out of the text of an inline comment, the semicolon behind it and the declaration after that text as well, which Less reads no semicolon in`,
-			code: `
-				a { color: red // c !important; top: 0; }
-			`,
 		},
 	],
 })

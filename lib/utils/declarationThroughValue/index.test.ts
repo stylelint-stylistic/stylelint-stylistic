@@ -51,7 +51,7 @@ describe(`declarationThroughValue`, () => {
 		expect(through(postcss, `a { --b:  ; }`)).toBe(`--b:  `)
 	})
 
-	it(`a comment opened by a double slash under Less, where the parser reads it as the value's own word`, () => {
-		expect(through(less, `a { color:  //c\n!important; }`)).toBe(`color:  //c`)
+	it(`a comment opened by a double slash under Less, with the line break the parser keeps behind it`, () => {
+		expect(through(less, `a { color:  //c\n!important; }`)).toBe(`color:  //c\n`)
 	})
 })

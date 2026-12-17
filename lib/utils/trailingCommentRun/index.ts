@@ -5,7 +5,7 @@ import { LINE_BREAK, TRAILING_BACKSLASHES, TRAILING_CSS_WHITESPACE } from "../..
 import type { Syntax } from "../../syntaxes/index.ts"
 import { blankComments } from "../blankComments/index.ts"
 import { hasBlock } from "../hasBlock/index.ts"
-import { isAtRule, isDeclaration } from "../typeGuards/index.ts"
+import { isAtRule } from "../typeGuards/index.ts"
 
 /** The run a node's text ends on that a trailing semicolon may be written in front of: see {@link trailingCommentRun}. */
 export type TrailingCommentRun = {
@@ -29,7 +29,7 @@ export type TrailingCommentRun = {
  * @returns The run and the move that writes it, or `null` where the text ends in code or the run cannot move.
  */
 export function trailingCommentRun (syntax: Syntax, node: AtRule | Declaration, result: PostcssResult): TrailingCommentRun | null {
-	if (hasBlock(node) || typeof node.raws.important === `string` || (isDeclaration(node) && node.important)) return null
+	if (hasBlock(node) || typeof node.raws.important === `string`) return null
 
 	let { parent } = node
 
@@ -44,7 +44,6 @@ export function trailingCommentRun (syntax: Syntax, node: AtRule | Declaration, 
 	let lastInline = spans.findLast((span) => span.isInline)
 
 	if (!lastInline) return null
-
 	// The `//` comments blanked, the code ends where the whitespace behind it starts; a block comment stays with the code, in front of the semicolon, where the compiler printed it
 	let codeLength = blankComments(rest, spans.filter((span) => span.isInline)).replace(TRAILING_CSS_WHITESPACE, ``).length
 	let run = rest.slice(codeLength)

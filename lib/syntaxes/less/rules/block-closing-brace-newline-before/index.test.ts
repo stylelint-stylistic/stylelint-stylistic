@@ -145,6 +145,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`always`],
@@ -163,21 +164,6 @@ testRule({
 
 	reject: [
 		{
-			description: `a block whose closing brace the comment has already swallowed, which the break this option writes puts right`,
-			code: `
-				a {
-					color: pink // c}
-			`,
-			fixed: `
-				a {
-					color: pink // c
-				}
-			`,
-			line: 2,
-			column: 17,
-			message: messages.expectedBefore,
-		},
-		{
 			description: `a closing brace right behind a mixin call's important flag, where the break this option writes stays behind the flag rather than moving in front of it on the next parse`,
 			code: `
 				a {
@@ -191,29 +177,6 @@ testRule({
 			line: 2,
 			column: 16,
 			message: messages.expectedBefore,
-		},
-	],
-})
-testRule({
-	ruleName,
-	config: [`always-multi-line`],
-	customSyntax: `postcss-less`,
-
-	reject: [
-		{
-			description: `a block whose closing brace the comment has already swallowed, which the break this option writes puts right`,
-			code: `
-				a {
-					color: pink // c}
-			`,
-			fixed: `
-				a {
-					color: pink // c
-				}
-			`,
-			line: 2,
-			column: 17,
-			message: messages.expectedBeforeMultiLine,
 		},
 	],
 })

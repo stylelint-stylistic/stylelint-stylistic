@@ -239,6 +239,14 @@ export type Syntax = {
 	requiresTrailingSemicolon (node: Node, result: PostcssResult): boolean,
 
 	/**
+	 * Finds the first semicolon Less reads as code in a `//` comment behind the node's value, which ends the node there though the parser kept it in the text.
+	 * @param node - The node whose comment is asked about.
+	 * @param result - The lint result naming the syntax the file was parsed with.
+	 * @returns The index in the node's print, or null where no such semicolon stands.
+	 */
+	trailingCommentSemicolon (node: Node, result: PostcssResult): number | null,
+
+	/**
 	 * Asks whether the semicolon the parser closed the node on, its block's `raws.semicolon` where it is the last, is the text of a `//` comment behind the node, which the parser read as code.
 	 * @param node - The node asked about.
 	 * @param result - The lint result naming the syntax the file was parsed with.

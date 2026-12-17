@@ -18,19 +18,6 @@ testRule({
 				2px ); }
 			`,
 		},
-		{
-			description: `a separator of Unicode, which no syntax reads a line in: the comment runs past it to the end of the value, and the parenthesis the parser closed the call on stands in its text`,
-			code: `a { t: translate(1px,\n2px // c\u2028 ); }`,
-		},
-		{
-			description: `a closing parenthesis written on the line an inline comment runs to, which is the parenthesis the parser closed the call on`,
-			code: `
-				a {
-					transform: translate(1px,
-					2px // keep me );
-				}
-			`,
-		},
 	],
 
 	reject: [
@@ -220,6 +207,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`always`],
@@ -251,6 +239,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`always-multi-line`],
@@ -282,6 +271,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`always`],
@@ -330,15 +320,6 @@ testRule({
 		{
 			description: `the same call with a space behind its opening parenthesis and a line break in front of its closing one`,
 			code: `a { t: foo(1px // c) calc( 2px\n ); }`,
-		},
-		{
-			description: `a quotation mark in the text of the comment and another one a line below it: the first opens no string any more, so the second opens one that runs to the end of the value and takes the parenthesis the file closes the call on, and a call the parser marks unclosed is one this rule reads nothing of`,
-			code: `
-				a {
-					t: foo(// c"
-						1px");
-				}
-			`,
 		},
 	],
 

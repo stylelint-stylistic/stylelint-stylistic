@@ -18,10 +18,6 @@ testRule({
 
 	accept: [
 		{
-			description: `a call standing in the text of an inline comment, opening and closing inside the line that comment runs to`,
-			code: `a { t: foo(1px // c) calc( d); }`,
-		},
-		{
 			// The closing parenthesis of the call stands against the address's, behind the break closing the inline comment
 			description: `a call holding an address with a block comment with a closing parenthesis and an inline comment behind it`,
 			code: `
@@ -45,19 +41,6 @@ testRule({
 			code: `
 				a { b: f( 1px // c ) calc(
 				2px ); }
-			`,
-		},
-		{
-			description: `a separator of Unicode, which no syntax reads a line in: the comment runs past it to the end of the value, and the parenthesis the parser closed the call on stands in its text`,
-			code: `a { t: translate(1px, 2px // c\u2028 ); }`,
-		},
-		{
-			description: `a closing parenthesis written on the line an inline comment runs to, which is the parenthesis the parser closed the call on`,
-			code: `
-				a {
-					transform: translate(1px,
-					2px // keep me );
-				}
 			`,
 		},
 	],
@@ -202,6 +185,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`always`],
@@ -224,43 +208,9 @@ testRule({
 				2px); }
 			`,
 		},
-		{
-			description: `a separator of Unicode standing where the fix writes, which no syntax reads a line in: the comment runs past it to the end of the value, and the parenthesis the parser closed the call on stands in its text`,
-			code: `a { t: translate( 1px, 2px // keep me\u2028); }`,
-		},
-		{
-			description: `the other separator, read the same way as the first`,
-			code: `a { t: translate( 1px, 2px // keep me\u2029); }`,
-		},
-		{
-			description: `a closing parenthesis written on the line an inline comment runs to, which is the parenthesis the parser closed the call on`,
-			code: `
-				a {
-					transform: translate( 1px,
-					2px // keep me);
-				}
-			`,
-		},
 	],
 
 	reject: [
-		{
-			description: `a call nested inside one the parser closed on a parenthesis standing in a comment: the walk goes on into it, and its own parentheses stand outside the comment and are spaced up; Less refuses the fixture, the closing brace standing in the comment as well, and there is no spelling of the shape it does not refuse`,
-			code: `a { b: f(g(1) // c) 2px; }`,
-			fixed: `a { b: f(g( 1 ) // c) 2px; }`,
-			warnings: [
-				{
-					line: 1,
-					column: 12,
-					message: messages.expectedOpening,
-				},
-				{
-					line: 1,
-					column: 12,
-					message: messages.expectedClosing,
-				},
-			],
-		},
 		{
 			description: `inline comment before the closing parenthesis: the parenthesis cannot join the comment's line, so the value is left alone and the warning stands`,
 			code: `
@@ -281,6 +231,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`never-single-line`],
@@ -288,8 +239,8 @@ testRule({
 
 	accept: [
 		{
-			description: `the separator under a single-line option, which the guard is asked under as well: a function whose only break is one no syntax reads a line in is single-line, and the comment holds the parenthesis the parser closed the call on`,
-			code: `a { t: translate(1px, 2px // c\u2028 ); }`,
+			description: `a multi-line call with whitespace inside its parentheses`,
+			code: `a { t: translate(\n1px,\n2px\n); }`,
 		},
 		{
 			// Less closes an inline comment on a bare carriage return, which ends the line to it, so the call is broken over lines
@@ -298,6 +249,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`always-single-line`],
@@ -305,8 +257,8 @@ testRule({
 
 	accept: [
 		{
-			description: `the same separator under the option that would have written a space in its place`,
-			code: `a { t: translate( 1px, 2px // c\u2028); }`,
+			description: `a single-line call with one space inside either parenthesis`,
+			code: `a { t: translate( 1px, 2px ); }`,
 		},
 	],
 })

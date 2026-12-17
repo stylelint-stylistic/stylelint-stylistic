@@ -95,7 +95,9 @@ function probeSyntax (syntax?: unknown): InlineCommentReading {
 	}
 
 	reading.tokenizes = reading.answered && reading.spells && !reading.keeps
-	reading.endsOnFormFeed = reading.answered && reading.spells && probeFormFeed(syntax)
+	let lessEndsOnFormFeed = (syntax as { lessEndsOnFormFeed?: boolean }).lessEndsOnFormFeed
+
+	reading.endsOnFormFeed = reading.answered && reading.spells && (lessEndsOnFormFeed ?? probeFormFeed(syntax))
 
 	inlineCommentSyntaxes.set(syntax, reading)
 

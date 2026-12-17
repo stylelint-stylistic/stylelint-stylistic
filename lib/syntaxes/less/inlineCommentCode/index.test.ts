@@ -18,20 +18,20 @@ function closing (code: string, syntax: { parse: Parser } = less): string | null
 }
 
 describe(`inlineCommentCode`, () => {
-	it(`code behind a bare carriage return, which this syntax keeps as the text of the comment, in a copy counted from behind the double slash with the break kept`, () => {
-		expect(closing(`b: c; // x\r d: e;`)).toBe(`  \r d: e;`)
-		expect(closing(`b: c; // x\r;`)).toBe(`  \r;`)
+	it(`a bare carriage return that ends the inline comment, leaving no code in the comment node`, () => {
+		expect(closing(`b: c; // x\r d: e;`)).toBeNull()
+		expect(closing(`b: c; // x\r;`)).toBeNull()
 	})
 
-	it(`a break with nothing but whitespace in front of it, which this syntax keeps in the left raw, read with that raw`, () => {
-		expect(closing(`b: c; // \r d: e;`)).toBe(` \r d: e;`)
-		expect(closing(`b: c; //\r d: e;`)).toBe(`\r d: e;`)
+	it(`whitespace before a bare carriage return that ends the inline comment`, () => {
+		expect(closing(`b: c; // \r d: e;`)).toBeNull()
+		expect(closing(`b: c; //\r d: e;`)).toBeNull()
 	})
 
-	it(`comments behind the break, blanked where they run, a line comment to the next break`, () => {
-		expect(closing(`b: c; // x\r; // d;`)).toBe(`  \r;      `)
-		expect(closing(`b: c; // x\r /* d; */ ;`)).toBe(`  \r          ;`)
-		expect(closing(`b: c; // x\r // d;\r;`)).toBe(`  \r      \r;`)
+	it(`code and comments after a bare carriage return belong to following nodes`, () => {
+		expect(closing(`b: c; // x\r; // d;`)).toBeNull()
+		expect(closing(`b: c; // x\r /* d; */ ;`)).toBeNull()
+		expect(closing(`b: c; // x\r // d;\r;`)).toBeNull()
 	})
 
 	it(`nothing but whitespace or comments behind the break, a line feed closing the comment, and a form feed, which Less reads as the text of the comment`, () => {

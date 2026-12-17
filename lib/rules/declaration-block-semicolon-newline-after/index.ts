@@ -71,6 +71,38 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 			// Under `postcss-less` a semicolon of a `//` comment's text closed the declaration; the one Less closes it on, if any, stands past the comment's break, where the rule does not look
 			if (syntax.closingSemicolonIsCommentText(decl, result)) return
 
+			// A semicolon the parser kept in the text of a `//` comment, which Less reads as code, ends the declaration there, and the run behind it on the line is checked as the run behind any semicolon
+			let commentSemicolon = syntax.trailingCommentSemicolon(decl, result)
+
+			if (commentSemicolon !== null && primary.startsWith(`always`)) {
+				let text = nodeString(decl, result)
+				let opensOnBreak = LINE_BREAK.test(text.charAt(commentSemicolon + 1))
+				let multiLine = LINE_BREAK.test(blockString(parentRule, result))
+
+				if (!opensOnBreak && (primary === `always` || multiLine)) {
+					let index = commentSemicolon + 1
+
+					report({
+						message: primary === `always` ? messages.expectedAfter() : messages.expectedAfterMultiLine(),
+						node: decl,
+						index,
+						endIndex: index,
+						result,
+						ruleName,
+						fix: (): void => {
+							let value = syntax.read(decl)
+							let valueIndex = commentSemicolon - decl.prop.length - (decl.raws.between ?? ``).length
+
+							if (valueIndex < 0 || valueIndex >= value.length) return
+
+							syntax.write(decl, value.slice(0, valueIndex + 1) + getLineBreak(root, result) + value.slice(valueIndex + 1))
+						},
+					})
+				}
+
+				return
+			}
+
 			let nextNode = decl.next()
 
 			if (!nextNode) return

@@ -25,6 +25,7 @@ export function atRuleVariableValue (atRule: AtRule): AtRuleVariableValue | null
 			write (fixed: string): void {
 				syncLessVariableValue(atRule, fixed)
 				writePrintedText(atRule, fixed)
+				atRule.params = fixed
 			},
 		}
 	}
@@ -45,7 +46,10 @@ export function atRuleVariableValue (atRule: AtRule): AtRuleVariableValue | null
 			let headEnd = edits.filter((edit) => edit.end <= head.length).reduce((end, edit) => end + edit.text.length - (edit.end - edit.start), head.length)
 
 			atRule.name = atRule.name.slice(0, colon + 1) + fixed.slice(0, headEnd)
-			writePrintedText(atRule, fixed.slice(headEnd + between.length))
+			let params = fixed.slice(headEnd + between.length)
+
+			writePrintedText(atRule, params)
+			atRule.params = params
 		},
 	}
 }

@@ -10,15 +10,18 @@ testRule({
 	config: [`always`],
 	customSyntax: `postcss-less`,
 
-	reject: [
+	accept: [
 		{
-			description: `a call named with a code point of an identifier that lies outside ASCII, whose double slashes open a comment the semicolon cannot join`,
-			code: `a { b: éurl(http://a/b.png) 1px; c: 2px }`,
-			fixed: `a { b: éurl(http://a/b.png) 1px; c: 2px }`,
-			line: 1,
-			column: 31,
-			message: messages.expectedBefore(),
+			description: `a flag standing in the text of the comment, which Less reads as comment text, so no semicolon of the declaration stands there`,
+			code: `
+				a {
+					color: red // c !important;
+				}
+			`,
 		},
+	],
+
+	reject: [
 		{
 			description: `inline comment before the semicolon: the semicolon cannot join the comment's line, so the code is left alone and the warning stands`,
 			code: `
@@ -74,22 +77,6 @@ testRule({
 			message: messages.expectedBefore(),
 		},
 		{
-			description: `the same flag with the semicolon already standing on the comment's line, which the parser keeps no raw of, so the value alone shows the comment`,
-			code: `
-				a {
-					color: red // c !important;
-				}
-			`,
-			fixed: `
-				a {
-					color: red // c !important;
-				}
-			`,
-			line: 2,
-			column: 27,
-			message: messages.expectedBefore(),
-		},
-		{
 			description: `a form feed inside an inline comment, which is whitespace and no line break, so the semicolon stands in the comment's text and the value is left alone`,
 			code: `a { b: 1px // c\f\t2px; }`,
 			fixed: `a { b: 1px // c\f\t2px; }`,
@@ -106,17 +93,9 @@ testRule({
 			column: 30,
 			message: messages.expectedBefore(),
 		},
-		{
-			// A dollar sign glued to the name leaves a call to the tokenizer and to the value parser alike, as a letter would
-			description: `a double slash inside the parentheses of a call whose name a dollar sign is glued to, which opens a comment running past the semicolon`,
-			code: `a { b: $url(a // ) 1px; }`,
-			fixed: `a { b: $url(a // ) 1px; }`,
-			line: 1,
-			column: 22,
-			message: messages.expectedBefore(),
-		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`never`],

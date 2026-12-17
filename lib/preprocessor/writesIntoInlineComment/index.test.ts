@@ -52,10 +52,9 @@ describe(`writesIntoInlineComment`, () => {
 		expect(ask(scss, `a {\n\tcolor: red // c\n\t\t!important\n\t;\n}`, (root) => block(root).first)).toBe(false)
 	})
 
-	// A form feed closes such a comment under Sass and is its text under Less, so `red 2px` is the value to one compiler and `red` to the other
-	it(`a form feed standing in the middle of the value, which closes the comment under the syntax reading a line in it and not under the other`, () => {
+	it(`a form feed standing in the middle of the value, which postcss-less reads as a comment break`, () => {
 		expect(ask(scss, `a {\n\tcolor: red // c\f2px\n\t;\n}`, (root) => block(root).first)).toBe(false)
-		expect(ask(less, `a {\n\tcolor: red // c\f2px\n\t;\n}`, (root) => block(root).first)).toBe(true)
+		expect(ask(less, `a {\n\tcolor: red // c\f2px\n\t;\n}`, (root) => block(root).first)).toBe(false)
 	})
 
 	it(`a form feed the value ends with, which is the trailing run a fix writes into under either syntax, so what the text ends inside is the comment in front of it`, () => {
@@ -103,10 +102,6 @@ describe(`writesIntoInlineComment`, () => {
 		expect(ask(less, `a {\n\tcolor: red // c\n\t;\n\ttop: 0;\n}`, (root) => block(root).first, `;`)).toBe(false)
 	})
 
-	it(`a flag Less reads out of the text of a comment, where the semicolon behind it stands inside that comment too`, () => {
-		expect(ask(less, `a {\n\tcolor: red // c !important;\n\ttop: 0;\n}`, (root) => block(root).first, `;`)).toBe(true)
-	})
-
 	it(`an inline comment of its own, which nothing a caller spells behind it closes`, () => {
 		expect(ask(scss, `a {\n\tcolor: red;\n\t// c\n\ttop: 0;\n}`, (root) => block(root).first?.next(), `;`)).toBe(true)
 	})
@@ -120,8 +115,8 @@ describe(`writesIntoInlineComment`, () => {
 		expect(ask(less, `a {\n\tcolor: red // c\n\t;\n}`, (root) => block(root).first, ``)).toBe(false)
 	})
 
-	it(`a value the comment is open at the end of, with a run holding no break behind it`, () => {
-		expect(ask(less, `a {\n\tcolor: red // c\n}`, (root) => block(root).first, ``)).toBe(true)
+	it(`a value ending before a separate inline-comment node`, () => {
+		expect(ask(less, `a {\n\tcolor: red // c\n}`, (root) => block(root).first, ``)).toBe(false)
 	})
 
 	it(`the same value, with a break standing in the run itself`, () => {

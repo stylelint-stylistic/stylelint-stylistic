@@ -124,6 +124,9 @@ export const EVERY_WHITESPACE = /\s/gu
 /** A browser extension's `__MSG_…__`. */
 export const EXTENSION_MESSAGE = /__MSG_\S+__/u
 
+/** A form feed: whitespace to the tokenizer and no line to PostCSS's counter, but the character `postcss-less` 8 ends an inline comment on where Less keeps it in the comment's text. */
+export const FORM_FEED = /\f/u
+
 /** A fraction opening on its point. */
 export const FRACTION_WITHOUT_LEADING_ZERO = /(?:\D|^)(\.\d+)/u
 

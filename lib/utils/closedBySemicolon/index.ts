@@ -204,7 +204,11 @@ export function trailingSemicolonAsked (decl: AtRule | Declaration, result: Post
  * @returns True where a semicolon closes the declaration, or will.
  */
 export function closedBySemicolon (decl: Declaration, result: PostcssResult): boolean {
-	return trailingSemicolonAsked(decl, result) ?? !isLastNodeWithoutSemicolon(decl)
+	let last = lastWrite(decl, result)
+
+	if (last && last.syntax.trailingCommentSemicolon(decl, result) !== null) return true
+
+	return last?.semicolon ?? !isLastNodeWithoutSemicolon(decl)
 }
 
 /**

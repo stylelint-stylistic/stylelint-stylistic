@@ -43,8 +43,8 @@ describe(`declarationColonSource`, () => {
 		expect(source(postcss, `a { --b:  ; }`)).toBe(`--b:  xxx`)
 	})
 
-	it(`the same comment under Less, where the parser reads it as the value's own word and hands the run to \`raws.between\``, () => {
-		expect(source(less, `a { color:  //c\n!important; }`)).toBe(`color:  //cxxx`)
+	it(`the same comment under Less, where the parser keeps it with the value and the break behind it`, () => {
+		expect(source(less, `a { color:  //c\n!important; }`)).toBe(`color:  //c\nxxx`)
 	})
 
 	it(`a comment standing in front of the colon, which is printed as it stands`, () => {

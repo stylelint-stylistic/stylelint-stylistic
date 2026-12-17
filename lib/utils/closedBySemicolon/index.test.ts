@@ -29,12 +29,13 @@ describe(`closesADeclarationBlock`, () => {
 		expect(closes(`b: c; d: e; /* x */`, 0)).toBe(false)
 	})
 
-	it(`a node behind which an inline comment holds code past a bare carriage return, other than semicolons`, () => {
+	it(`a node behind which an inline comment is ended by a bare carriage return, with code behind it, other than semicolons`, () => {
 		expect(closes(`b: c; // x\r d: e;`, 0)).toBe(false)
 		expect(closes(`@extend .b; // x\r .m();`, 0)).toBe(false)
 		expect(closes(`b: c; // x\r ; ;`, 0)).toBe(true)
 		expect(closes(`b: c; // \r d: e;`, 0)).toBe(false)
-		expect(closes(`b: c; // x\r d: e;`, 0, css)).toBe(true)
+		// The parser ends the comment on the carriage return, as Less does, so the declaration behind it is a node under every syntax
+		expect(closes(`b: c; // x\r d: e;`, 0, css)).toBe(false)
 	})
 })
 

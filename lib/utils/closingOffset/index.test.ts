@@ -10,9 +10,9 @@ describe(`closingOffset`, () => {
 		expect(closingOffset(parse(`a { b: c; } ;`).first as Rule)).toBe(13)
 	})
 
-	it(`nothing for a container opened in front of a Less comment whose string runs over its break, which postcss-less ends in another text`, () => {
+	it(`the closing brace after an inline comment with a quotation mark in its text`, () => {
 		let block = parseLess(`a { // "\n  b: c;;\n  e { f: g;; } ;\n} ;\n`).first as Rule
 
-		expect(closingOffset(block)).toBeUndefined()
+		expect(closingOffset(block)).toBe(38)
 	})
 })

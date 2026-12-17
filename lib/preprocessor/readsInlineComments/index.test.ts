@@ -76,7 +76,7 @@ describe(`inlineCommentReading`, () => {
 		expect(read(scss)).toEqual({ spells: true, keeps: false, answered: true, tokenizes: true, endsOnFormFeed: true })
 	})
 
-	it(`a syntax that leaves them standing in the value, and reads a form feed as the comment's text`, () => {
-		expect(read(less)).toEqual({ spells: true, keeps: true, answered: true, tokenizes: false, endsOnFormFeed: false })
+	it(`a syntax that leaves them standing in the value, and reads a form feed as a comment break`, () => {
+		expect(read(less)).toEqual({ spells: true, keeps: true, answered: true, tokenizes: false, endsOnFormFeed: true })
 	})
 })

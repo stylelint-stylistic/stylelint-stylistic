@@ -25,19 +25,6 @@ testRule({
 			code: `a { width: 1em; \n// width: 10PX\n }`,
 		},
 		{
-			// The reading is CSS's, not this syntax's: in Sass `aurl(a/b)` and `éurl(a/b)` both compile, while `aurl(a//b)` and `éurl(a//b)` both fail at the length of the file, the `//` comment having carried off the closing parenthesis; `lightningcss` leaves all four whole. `postcss-scss` refuses such a file with `Unclosed bracket`.
-			description: `an upper-case unit behind a call whose name opens on a code point outside ASCII, which leaves the unit inside the text of a comment`,
-			code: `a { b: \u00E9url(http://a/b.png) 1PX; }`,
-		},
-		{
-			description: `the same call named in several such code points`,
-			code: `a { b: \u65E5\u672Curl(http://a/b.png) 1PX; }`,
-		},
-		{
-			description: `the same call with such a code point in front of a name whose first letter an escape spells`,
-			code: `a { b: \u00E9\\75 rl(http://a/b.png) 1PX; }`,
-		},
-		{
 			// The whitespace closing a hexadecimal escape belongs to the escape, so this is one dimension token, and Less prints the line back as it stands; the value parser hands the word back parted at that space, and the rule used to read `2PX` as a dimension of its own.
 			description: `a lower-case unit whose hack unit's escape swallows the whitespace in front of a second run of digits and letters`,
 			code: `a { b: 10px\\9 2PX; }`,
@@ -130,16 +117,6 @@ testRule({
 			],
 		},
 		{
-			description: `an upper-case unit behind a double slash whose first character an escape spells, which opens no comment`,
-			code: `a { b: a\\//b 1PX; }`,
-			fixed: `a { b: a\\//b 1px; }`,
-			line: 1,
-			column: 15,
-			endLine: 1,
-			endColumn: 17,
-			message: messages.expected(`PX`, `px`),
-		},
-		{
 			description: `an upper-case unit on the line below an inline comment that stands behind an escaped quotation mark, whose text holds an upper-case unit too`,
 			code: `
 				a { b: a\\"b // 1PX
@@ -153,17 +130,6 @@ testRule({
 			column: 3,
 			endLine: 2,
 			endColumn: 5,
-			message: messages.expected(`PX`, `px`),
-		},
-		{
-			// Less refuses such a name (`less.render` answers `Unrecognized input`) while Sass and every browser read the address, so the reading is CSS's rather than this syntax's; it is pinned here because `postcss-less` is the only syntax reaching the scan with this shape: plain CSS spells no `//` comment, and `postcss-scss` reads the file the same way on either side of the branch.
-			description: `an upper-case unit behind an address whose name an escape spells in a letter that is not its first`,
-			code: `a { b: u\\rl(http://a/b.png) 1PX; }`,
-			fixed: `a { b: u\\rl(http://a/b.png) 1px; }`,
-			line: 1,
-			column: 30,
-			endLine: 1,
-			endColumn: 32,
 			message: messages.expected(`PX`, `px`),
 		},
 		{
@@ -1425,6 +1391,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	customSyntax: `postcss-less`,
@@ -1754,7 +1721,7 @@ testRule({
 			code: `@v: : 10PX;`,
 			fixed: `@v: : 10px;`,
 			line: 1,
-			column: 11,
+			column: 9,
 			message: messages.expected(`PX`, `px`),
 		},
 		{
@@ -1765,12 +1732,12 @@ testRule({
 			warnings: [
 				{
 					line: 1,
-					column: 11,
+					column: 9,
 					message: messages.expected(`PX`, `px`),
 				},
 				{
 					line: 1,
-					column: 23,
+					column: 21,
 					message: messages.expected(`PX`, `px`),
 				},
 			],

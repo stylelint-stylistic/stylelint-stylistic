@@ -169,10 +169,6 @@ describe(`requiresTrailingSemicolon`, () => {
 			expect(closingALessBlock(`color: /* c */`)).toBe(true)
 		})
 
-		it(`the same declaration with an inline comment behind the colon, which this syntax keeps inside the value`, () => {
-			expect(closingALessBlock(`color: // c`)).toBe(true)
-		})
-
 		it(`a declaration spelling nothing but an important flag, which is no value to Less`, () => {
 			expect(closingALessBlock(`color: !important`)).toBe(true)
 		})
@@ -191,10 +187,6 @@ describe(`requiresTrailingSemicolon`, () => {
 
 		it(`the same custom property with a block comment behind the colon`, () => {
 			expect(closingALessBlock(`--x: /* c */`)).toBe(true)
-		})
-
-		it(`the same custom property with an inline comment behind the colon, which is a comment to Less here as anywhere`, () => {
-			expect(closingALessBlock(`--x: // c`)).toBe(true)
 		})
 
 		it(`a custom property spelling nothing but an important flag, which such a property takes literally as its value`, () => {

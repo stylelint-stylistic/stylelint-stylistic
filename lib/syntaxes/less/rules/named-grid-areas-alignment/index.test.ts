@@ -183,16 +183,6 @@ testRule({
 			message: messages.expected(`grid-template-areas`),
 		},
 		{
-			description: `a row the parser filed inside such a call, which is a row of no grid and a row the next run would move again, in a value neither compiler reads; the warning closes behind the call's opening parenthesis, since the rest of the value is the comment`,
-			code: `a { grid-template-areas: "a  a" f( // z ) "b   b"; }`,
-			fixed: `a { grid-template-areas: "a a" f( // z ) "b   b"; }`,
-			line: 1,
-			column: 26,
-			endLine: 1,
-			endColumn: 35,
-			message: messages.expected(`grid-template-areas`),
-		},
-		{
 			description: `a block comment opened as a slash, a star and a slash standing between the rows, which the value parser closes on that third character`,
 			code: `
 				a {

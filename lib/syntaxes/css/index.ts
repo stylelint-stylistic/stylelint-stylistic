@@ -106,6 +106,7 @@ export let css: Syntax = {
 		return findCommentSpans(text, { spells: spellsInlineComments, tokenizes, endsOnFormFeed })
 	},
 	requiresTrailingSemicolon: () => false,
+	trailingCommentSemicolon: () => null,
 	// A parser leaving a `//` comment in a node's text is `postcss-less`, read by the less namespace
 	closingSemicolonIsCommentText: () => false,
 	commentTextHead: () => null,

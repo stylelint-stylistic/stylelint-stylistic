@@ -42,6 +42,11 @@ testRule({
 			code: `@dr: { color: red; }; @dr();`,
 		},
 		{
+			// A mixin call's semicolons are passed over, as they are behind any mixin call, so the second one is no problem
+			description: `a second semicolon behind a mixin call Less reads in such a comment`,
+			code: `a {\n\tcolor: pink; // c\r .m();;\n}\n`,
+		},
+		{
 			description: `a second semicolon in the text of the inline comment behind a declaration a semicolon of that text closed`,
 			code: `
 				a {
@@ -125,14 +130,6 @@ testRule({
 					message: messages.rejected,
 				},
 			],
-		},
-		{
-			description: `a second semicolon behind a mixin call Less reads in such a comment`,
-			code: `a {\n\tcolor: pink; // c\r .m();;\n}\n`,
-			fixed: `a {\n\tcolor: pink; // c\r .m();\n}\n`,
-			line: 2,
-			column: 26,
-			message: messages.rejected,
 		},
 		{
 			description: `a second semicolon behind a declaration Less reads in such a comment`,

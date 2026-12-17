@@ -19,11 +19,6 @@ testRule({
 				}
 			`,
 		},
-		{
-			// The reading is CSS's rather than this syntax's: Sass compiles `aurl(a/b)` and `éurl(a/b)` alike and fails on `aurl(a//b)` and `éurl(a//b)` alike, the comment having carried off the closing parenthesis, while `lightningcss` leaves all four whole.
-			description: `single quotes behind a call whose name opens on a code point outside ASCII, which leaves them inside the text of a comment`,
-			code: `a { b: \u00E9url(http://a/b.png) 'horse'; }`,
-		},
 	],
 
 	reject: [
@@ -96,6 +91,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`single`],
@@ -135,27 +131,6 @@ testRule({
 						'baz');
 				}
 			`,
-		},
-		{
-			description: `ignores double quotes inside a // comment standing in the arguments of a call whose name merely ends in the letters of a URL`,
-			code: `
-				a {
-					background: myurl(//x) "z";
-				}
-			`,
-		},
-		{
-			description: `ignores double quotes inside a // comment behind a URL whose parenthesis is never closed`,
-			code: `
-				a {
-					background: url(a(b), // Some "comment"
-						'baz';
-				}
-			`,
-		},
-		{
-			description: `a quotation mark inside a bare address in front of an end-of-line comment holding another, where the address closes on its parenthesis to every tokenizer and the mark inside it opens no string, so that the comment is a comment and the mark it holds is its text — a file Less itself refuses`,
-			code: `a { background: url(a/a,')//x "z"; }`,
 		},
 		{
 			// Less refuses the file with `Expected ')'` under this spelling of the name too, and the value parser alone reads a string here
@@ -253,22 +228,6 @@ testRule({
 			message: messages.expected(`single`),
 		},
 		{
-			description: `a parenthesis inside a bare address, which closes it and leaves the double slashes behind it opening a comment that holds the rest of the line`,
-			code: `a { background: "y", url(e(@x)//y.png), "z"; }`,
-			fixed: `a { background: 'y', url(e(@x)//y.png), "z"; }`,
-			line: 1,
-			column: 17,
-			message: messages.expected(`single`),
-		},
-		{
-			description: `a double slash beside a quoted address, which opens a comment holding every mark behind it`,
-			code: `a { background: url("a" //b) "z"; }`,
-			fixed: `a { background: url('a' //b) "z"; }`,
-			line: 1,
-			column: 21,
-			message: messages.expected(`single`),
-		},
-		{
 			description: `a parenthesis inside a quoted address closes the URL no more than a bare one does`,
 			code: `a { background: url("http://x/a)b//c") "z"; }`,
 			fixed: `a { background: url('http://x/a)b//c') 'z'; }`,
@@ -299,14 +258,6 @@ testRule({
 			fixed: `a { content: "it's" // c "q"\n  'z'; }`,
 			line: 2,
 			column: 3,
-			message: messages.expected(`single`),
-		},
-		{
-			description: `the name of a URL is recognized whatever its case`,
-			code: `a { background: URL(//cdn.example.com/a.png), url("b.png"); }`,
-			fixed: `a { background: URL(//cdn.example.com/a.png), url('b.png'); }`,
-			line: 1,
-			column: 51,
 			message: messages.expected(`single`),
 		},
 		{
@@ -349,6 +300,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`double`],

@@ -36,12 +36,12 @@ testRule({
 		{
 			description: `an inline comment standing behind a bare address is a comment all the same, and the comma cannot join its line`,
 			code: `
-				a { t: image-set(url(//cdn/a.png) 1x // c
-				  ,url(//cdn/b.png) 2x); }
+					a { t: image-set(url("//cdn/a.png") 1x // c
+					  ,url("//cdn/b.png") 2x); }
 			`,
 			fixed: `
-				a { t: image-set(url(//cdn/a.png) 1x // c
-				  ,url(//cdn/b.png) 2x); }
+				a { t: image-set(url("//cdn/a.png") 1x // c
+				  ,url("//cdn/b.png") 2x); }
 			`,
 			line: 2,
 			column: 3,

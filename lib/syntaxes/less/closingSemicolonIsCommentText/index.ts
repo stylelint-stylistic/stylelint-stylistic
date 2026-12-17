@@ -21,7 +21,7 @@ import { LESS_CALL_OPENING, LESS_CUSTOM_PROPERTY_BARE_ENTITY } from "../regexps.
  * @returns The value alone.
  */
 function bareValue (decl: Declaration, result: PostcssResult): string {
-	let value = printedText(decl)
+	let value = `${printedText(decl)}${decl.raws.important ?? ``}`
 
 	return blankComments(value, findCommentSpans(value, inlineCommentReading(decl, result))).replace(LEADING_CSS_WHITESPACE, ``).replace(TRAILING_CSS_WHITESPACE, ``)
 }
@@ -70,7 +70,7 @@ function isBalancedCall (text: string): boolean {
  * @param result - The Stylelint result, whose syntax says what opens a comment.
  * @returns True where the comment is one.
  */
-function readsTheComment (node: Node, result: PostcssResult): boolean {
+export function readsTheComment (node: Node, result: PostcssResult): boolean {
 	if (isDeclaration(node)) {
 		if (!isCustomProperty(node.prop)) return true
 

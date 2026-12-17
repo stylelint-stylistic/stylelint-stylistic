@@ -144,7 +144,7 @@ testRule({
 			code: `@v: : 10.50px;`,
 			fixed: `@v: : 10.5px;`,
 			line: 1,
-			column: 13,
+			column: 11,
 			message: messages.rejected,
 		},
 	],

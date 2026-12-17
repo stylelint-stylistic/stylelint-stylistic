@@ -57,7 +57,7 @@ testRule({
 
 	reject: [
 		{
-			description: `a semicolon in the text of an inline comment behind the value, which this syntax reads as the semicolon closing the declaration and Less as the text of the comment: no semicolon closes it, and the comment is left alone`,
+			description: `a semicolon in the text of an inline comment behind the value, which Less reads as the text of the comment: no semicolon closes it, and the fix writes one in front of the comment`,
 			code: `
 				a {
 					color: pink // ;
@@ -65,15 +65,15 @@ testRule({
 			`,
 			fixed: `
 				a {
-					color: pink // ;
+					color: pink; // ;
 				}
 			`,
 			line: 2,
-			column: 15,
+			column: 17,
 			message: messages.expected,
 		},
 		{
-			description: `the same comment behind a mixin call, which Less reads with the same reader`,
+			description: `the same comment behind a mixin call, which Less reads with the same reader, the semicolon written in front of it`,
 			code: `
 				a {
 					.m() // ;
@@ -81,11 +81,11 @@ testRule({
 			`,
 			fixed: `
 				a {
-					.m() // ;
+					.m(); // ;
 				}
 			`,
 			line: 2,
-			column: 8,
+			column: 10,
 			message: messages.expected,
 		},
 		{
@@ -281,14 +281,6 @@ testRule({
 			message: messages.expected,
 		},
 		{
-			description: `a block on one line whose value ends in an inline comment, which no break closes in front of the brace, so the semicolon has nowhere to stand and the code is left alone; Less refuses the file either way`,
-			code: `a { color: pink // c }`,
-			fixed: `a { color: pink // c }`,
-			line: 1,
-			column: 20,
-			message: messages.expected,
-		},
-		{
 			description: `a block comment behind the inline one on its line, which the parser files in front of the brace and Less reads as the inline comment's text: the run moves whole, the semicolon in front of both`,
 			code: `
 				a {
@@ -305,7 +297,7 @@ testRule({
 			message: messages.expected,
 		},
 		{
-			description: `the same two comments behind a value, the block one a node of its own a space in front of, so no break closes the inline comment in front of it and the code is left alone`,
+			description: `the same two comments behind a value, the block one a node of its own a space in front of, so no break closes the inline comment in front of it and the semicolon goes in front of both`,
 			code: `
 				a {
 					color: pink // c /* d */
@@ -313,11 +305,11 @@ testRule({
 			`,
 			fixed: `
 				a {
-					color: pink // c /* d */
+					color: pink; // c /* d */
 				}
 			`,
 			line: 2,
-			column: 17,
+			column: 25,
 			message: messages.expected,
 		},
 		{
@@ -337,7 +329,7 @@ testRule({
 			`,
 			fixed: `
 				a {
-					color: red // c !important
+					color: red; // c !important
 				}
 			`,
 			line: 2,
@@ -358,13 +350,6 @@ testRule({
 			`,
 			line: 2,
 			column: 22,
-			message: messages.expected,
-		},
-		{
-			description: `a custom property on one line, whose value the comment runs to the end of: no line break closes that comment, so the semicolon has nowhere of its own to stand and the warning stands instead`,
-			code: `a { --x: pink // keep me }`,
-			fixed: `a { --x: pink // keep me }`,
-			line: 1,
 			message: messages.expected,
 		},
 		{
@@ -490,6 +475,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`never`],
@@ -573,33 +559,49 @@ testRule({
 			`,
 		},
 		{
-			// Pins that a node Less reads in the text of a comment, not the one PostCSS hangs the flag on, closes the block
-			description: `a declaration behind a bare carriage return in an inline comment behind the semicolon, which this syntax keeps as the text of the comment and Less reads as the declaration closing the block`,
-			code: `a {\n\tcolor: pink; // c\r top: 0;\n}\n`,
-		},
-		{
 			// Pins the same reading for a comment on a line of its own and a declaration with no semicolon behind it
 			description: `the same comment on a line of its own, the declaration behind the carriage return closing the block with no semicolon`,
 			code: `a {\n\tb: c;\n\t// x\r\td: e\n}\n`,
+		},
+	],
+
+	reject: [
+		{
+			// A bare carriage return ends the comment for Less, so the declaration behind it is a node of its own, whose semicolon this option reports and cannot take away
+			description: `a declaration behind a bare carriage return in an inline comment behind the semicolon, which Less reads as a declaration closing the block`,
+			code: `a {\n\tcolor: pink; // c\r top: 0;\n}\n`,
+			fixed: `a {\n\tcolor: pink; // c\r top: 0;\n}\n`,
+			line: 2,
+			column: 27,
+			message: messages.rejected,
 		},
 		{
 			// Pins the same reading for the walk over at-rules
 			description: `the same comment behind an extend at-rule`,
 			code: `a {\n\t@extend .b; // c\r top: 0;\n}\n`,
+			fixed: `a {\n\t@extend .b; // c\r top: 0;\n}\n`,
+			line: 2,
+			column: 26,
+			message: messages.rejected,
 		},
 		{
 			// Pins that a break with nothing in front of it in the comment is read as well
-			description: `the same comment holding no text in front of the carriage return, which this syntax keeps in the raw in front of the text`,
+			description: `the same comment holding no text in front of the carriage return`,
 			code: `a {\n\tcolor: pink; // \r top: 0;\n}\n`,
+			fixed: `a {\n\tcolor: pink; // \r top: 0;\n}\n`,
+			line: 2,
+			column: 26,
+			message: messages.rejected,
 		},
 		{
 			// Pins that a comment behind the break does not hide a declaration behind the next break
 			description: `the same comment holding a second inline comment behind the carriage return and a declaration behind a second one`,
 			code: `a {\n\tcolor: pink; // c\r // d\r top: 0;\n}\n`,
+			fixed: `a {\n\tcolor: pink; // c\r // d\r top: 0;\n}\n`,
+			line: 2,
+			column: 33,
+			message: messages.rejected,
 		},
-	],
-
-	reject: [
 		{
 			// A real value keeps the semicolon under Less now, so this stray one, formerly taken with the comment's, is left standing along with the file's warning
 			description: `a semicolon behind a bare carriage return in an inline comment behind the semicolon closing the declaration, which this syntax keeps as the text of the comment and Less reads as code`,
@@ -924,6 +926,7 @@ testRule({
 		},
 	],
 })
+
 testRule({
 	ruleName,
 	config: [`always`, { ignore: [`single-declaration`] }],
@@ -995,7 +998,7 @@ testRule({
 
 	reject: [
 		{
-			description: `a declaration a semicolon in the text of its inline comment closed, a declaration standing in the rest of that text, the rest of whose line Less reads as the comment: no semicolon closes the block, and the comment is left alone`,
+			description: `a declaration a semicolon in the text of its inline comment closed, a declaration standing in the rest of that text, the rest of whose line Less reads as the comment: no semicolon closes the block, and the fix writes one in front of the comment`,
 			code: `
 				a {
 					color: pink // ; top: 0
@@ -1003,11 +1006,11 @@ testRule({
 			`,
 			fixed: `
 				a {
-					color: pink // ; top: 0
+					color: pink; // ; top: 0
 				}
 			`,
 			line: 2,
-			column: 15,
+			column: 24,
 			message: messages.expected,
 		},
 		{
@@ -1019,11 +1022,11 @@ testRule({
 			`,
 			fixed: `
 				a {
-					color: pink // ; .b { c: d }
+					color: pink; // ; .b { c: d }
 				}
 			`,
 			line: 2,
-			column: 15,
+			column: 29,
 			message: messages.expected,
 		},
 	],
