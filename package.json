@@ -69,12 +69,12 @@
 	"devEngines": {
 		"runtime": {
 			"name": "node",
-			"version": ">=26.13",
+			"version": ">=26.15",
 			"onFail": "download"
 		},
 		"packageManager": {
 			"name": "pnpm",
-			"version": ">=12.17",
+			"version": ">=12.29",
 			"onFail": "download"
 		}
 	},
