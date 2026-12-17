@@ -8,15 +8,20 @@ import { keysOf, multiply } from "../harness/matrix.ts"
 
 import type { Sweep } from "./run.ts"
 
-/** Every spelling of a run beside a parenthesis: nothing, one space, a break, and a break with the indentation behind it. */
+/** Every spelling of a run beside a parenthesis: nothing, one space, two, a tab, a break, a break with the indentation behind it, a Windows pair, a bare carriage return and a form feed, the last two no break to the single-line options. */
 const RUNS: Record<string, string> = {
 	empty: ``,
 	space: ` `,
+	twoSpaces: `  `,
+	tab: `\t`,
 	lineFeed: `\n`,
 	breakThenSpaces: `\n  `,
+	windowsPair: `\r\n`,
+	carriageReturn: `\r`,
+	formFeed: `\f`,
 }
 
-/** What the pair holds: a value, a nested pair on one line and one over lines, a comment on one line and one over lines, an inline comment, and nothing. */
+/** What the pair holds: a value, a nested pair on one line and one over lines, a comment on one line and one over lines, an inline comment on one line, one closed by a break and one closed by a form feed, and nothing. */
 const HOLDS: Record<string, string> = {
 	value: `a: 1`,
 	nestedSingleLine: `(b: 2)`,
@@ -24,6 +29,8 @@ const HOLDS: Record<string, string> = {
 	comment: `/* c */`,
 	commentOverLines: `/* c\nd */`,
 	inlineComment: `// c`,
+	inlineCommentOverBreak: `// c\n`,
+	inlineCommentOverFormFeed: `// c\f`,
 	nothing: ``,
 }
 

@@ -112,22 +112,13 @@ testRule({
 
 	reject: [
 		{
-			// Writing a space behind the `(` of a bare address right before a quotation mark switches how the `postcss-scss` tokenizer reads the address token and leaves the file unparsable, so the opening space is refused and only the closing one is reported
-			description: `an opening parenthesis of a bare address holding a string, whose space the rule refuses to write because it would switch how the tokenizer reads the address`,
-			code: `@media (a: url ("x" "),b" )) { b { c: d } }`,
-			fixed: `@media ( a: url ("x" "),b" ) ) { b { c: d } }`,
-			warnings: [
-				{
-					line: 1,
-					column: 9,
-					message: messages.expectedOpeningSingleLine,
-				},
-				{
-					line: 1,
-					column: 27,
-					message: messages.expectedClosingSingleLine,
-				},
-			],
+			// Writing a space behind the `(` of a quoted address whose string holds a `)` switches how the `postcss-scss` tokenizer reads the address token, so the opening write is refused and only the closing one is reported
+			description: `an opening parenthesis of a quoted address holding a parenthesis in its string, whose space the rule refuses to write because it would switch how the tokenizer reads the address`,
+			code: `@media ( a: url("a)b") ) { b { c: d } }`,
+			fixed: `@media ( a: url("a)b" ) ) { b { c: d } }`,
+			line: 1,
+			column: 21,
+			message: messages.expectedClosingSingleLine,
 		},
 	],
 })

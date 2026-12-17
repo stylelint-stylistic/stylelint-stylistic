@@ -83,7 +83,7 @@ The following patterns are _not_ considered problems:
 
 ### `"never-single-line"`
 
-There _must never_ be whitespace inside the parentheses of single-line media features.
+There _must never_ be a space or a tab inside the parentheses of single-line media features.
 
 The following patterns are considered problems:
 
