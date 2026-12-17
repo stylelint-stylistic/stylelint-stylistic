@@ -158,10 +158,10 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 
 			return {
 				applyFix,
-				get hasFixed () {
+				get hasFixed (): boolean {
 					return Boolean(lastIndex)
 				},
-				get fixed () {
+				get fixed (): string {
 					return fixed + value.slice(lastIndex)
 				},
 			}

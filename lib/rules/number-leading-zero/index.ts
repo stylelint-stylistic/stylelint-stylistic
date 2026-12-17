@@ -139,21 +139,17 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 				}
 			})
 
-			if (alwaysFixPositions.length > 0) {
-				for (let fixPosition of alwaysFixPositions) {
-					let index = fixPosition.index
+			for (let fixPosition of alwaysFixPositions) {
+				let index = fixPosition.index
 
-					syntax.write(node, addLeadingZero(syntax.read(node), index))
-				}
+				syntax.write(node, addLeadingZero(syntax.read(node), index))
 			}
 
-			if (neverFixPositions.length > 0) {
-				for (let fixPosition of neverFixPositions) {
-					let startIndex = fixPosition.startIndex
-					let endIndex = fixPosition.endIndex
+			for (let fixPosition of neverFixPositions) {
+				let startIndex = fixPosition.startIndex
+				let endIndex = fixPosition.endIndex
 
-					syntax.write(node, removeLeadingZeros(syntax.read(node), startIndex, endIndex))
-				}
+				syntax.write(node, removeLeadingZeros(syntax.read(node), startIndex, endIndex))
 			}
 		}
 

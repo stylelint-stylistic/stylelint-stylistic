@@ -100,7 +100,7 @@ function braceLine (syntax: Syntax, node: Container, result: PostcssResult): { i
 
 		if (!last || typeof ownSemicolon !== `string` || lastLineStart(ownSemicolon, ownSpans) < 0) return undefined
 
-		return { indentation: lastLineIndentation(ownSemicolon, ownSpans), write: (whitespace) => { last.raws.ownSemicolon = fixIndentation(ownSemicolon, whitespace, ownSpans) } }
+		return { indentation: lastLineIndentation(ownSemicolon, ownSpans), write: (whitespace): void => { last.raws.ownSemicolon = fixIndentation(ownSemicolon, whitespace, ownSpans) } }
 	}
 
 	let tail = getBlockTail(syntax, node) ?? ``

@@ -8,7 +8,7 @@ import type { RunWrites } from "../closingBraceRunWrites/index.ts"
  */
 export function openingBraceRunWrites (lineBreak: () => string): RunWrites {
 	return {
-		newline: (option, run) => {
+		newline: (option, run): string => {
 			let kept = run.replace(LEADING_CSS_WHITESPACE, ``)
 
 			if (!option.startsWith(`always`)) return kept

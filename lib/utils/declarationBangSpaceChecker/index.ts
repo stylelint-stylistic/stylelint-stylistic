@@ -84,8 +84,8 @@ export function declarationBangSpaceChecker (opts: {
 
 		// PostCSS puts the whitespace in front of a bang in the flag's raw where the value has a word, at the value's tail where it is only comments and whitespace, and at the tail of `raws.between` where the flag is not `!important`; the colon stops any run, so the property is never written into
 		let parts: DeclarationPart[] = [
-			{ start: indexOffset - between.length, text: between, write: (text) => { decl.raws.between = text }, edits: [] },
-			{ start: indexOffset, text: value, write: (text) => { opts.syntax.write(decl, text) }, edits: [] },
+			{ start: indexOffset - between.length, text: between, write: (text): void => { decl.raws.between = text }, edits: [] },
+			{ start: indexOffset, text: value, write: (text): void => { opts.syntax.write(decl, text) }, edits: [] },
 		]
 
 		// `raws.important` is printed only behind a flag, so a flagless declaration has no third text

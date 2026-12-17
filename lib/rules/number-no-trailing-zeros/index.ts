@@ -119,13 +119,11 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 				})
 			})
 
-			if (fixPositions.length > 0) {
-				for (let fixPosition of fixPositions) {
-					let startIndex = fixPosition.startIndex
-					let endIndex = fixPosition.endIndex
+			for (let fixPosition of fixPositions) {
+				let startIndex = fixPosition.startIndex
+				let endIndex = fixPosition.endIndex
 
-					syntax.write(node, removeTrailingZeros(syntax.read(node), startIndex, endIndex))
-				}
+				syntax.write(node, removeTrailingZeros(syntax.read(node), startIndex, endIndex))
 			}
 		}
 	}

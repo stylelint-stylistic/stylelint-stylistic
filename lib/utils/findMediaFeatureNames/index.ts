@@ -143,7 +143,7 @@ export function findMediaFeatureNames (mediaQueryParams: string, callback: (medi
 
 	// Serializing costs, so it waits behind a method
 	return {
-		stringify () {
+		stringify (): string {
 			return stringify(...tokens)
 		},
 	}
