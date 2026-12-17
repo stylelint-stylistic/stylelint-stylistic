@@ -74,6 +74,7 @@ let { createTestRule, createTestRuleConfig } = createTestUtils({
 	testCaseWithoutDescriptionAppearance: `case-index`,
 	testGroupWithoutDescriptionAppearance: `line-in-file`,
 	contextNewlineFallback: `lf`,
+	checkIdempotence: true,
 })
 
 globalThis.createTestRule = createTestRule
