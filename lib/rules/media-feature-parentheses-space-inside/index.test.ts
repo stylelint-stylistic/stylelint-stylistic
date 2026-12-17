@@ -6,6 +6,9 @@ import plugins from "../../index.ts"
 
 import { messages, ruleName } from "./index.ts"
 
+// A space no editor trims from the end of a line.
+const S = ` `
+
 let testRule = createTestRule({ ruleName })
 
 testRule({
@@ -847,6 +850,297 @@ testRule({
 			line: 1,
 			column: 23,
 			message: messages.rejectedOpening,
+		},
+	],
+})
+
+testRule({
+	ruleName,
+	config: [`never-single-line`],
+
+	accept: [
+		{
+			description: `a single-line feature with no whitespace inside`,
+			code: `@media (max-width: 300px) {}`,
+		},
+		{
+			description: `a query broken over lines, whose outer pair is passed over and whose inner pairs are already tight`,
+			code: `
+				@media (
+				    (width >= 768px)
+				    and (width <= 1440px)
+				) {}
+			`,
+		},
+		{
+			description: `the same query with spaces beside the outer pair's breaks, which a multiline pair leaves as written`,
+			code: `
+				@media (${S}
+				    (width >= 768px)
+				    and (width <= 1440px)
+				 ) {}
+			`,
+		},
+		{
+			description: `a feature holding a multiline comment`,
+			code: `@media (a: 1 /* x\ny */) {}`,
+		},
+		{
+			description: `a query broken with a Windows pair`,
+			code: `@media (\r\n  (width: 1px)\r\n) {}`,
+		},
+		{
+			description: `a feature holding nothing`,
+			code: `@media () {}`,
+		},
+	],
+
+	reject: [
+		{
+			description: `a space inside each parenthesis`,
+			code: `@media ( max-width: 300px ) {}`,
+			fixed: `@media (max-width: 300px) {}`,
+			warnings: [
+				{
+					line: 1,
+					column: 9,
+					message: messages.rejectedOpeningSingleLine,
+				},
+				{
+					line: 1,
+					column: 26,
+					message: messages.rejectedClosingSingleLine,
+				},
+			],
+		},
+		{
+			description: `a space behind the opening parenthesis alone`,
+			code: `@media ( max-width: 300px) {}`,
+			fixed: `@media (max-width: 300px) {}`,
+			line: 1,
+			column: 9,
+			message: messages.rejectedOpeningSingleLine,
+		},
+		{
+			description: `a space in front of the closing parenthesis alone`,
+			code: `@media (max-width: 300px ) {}`,
+			fixed: `@media (max-width: 300px) {}`,
+			line: 1,
+			column: 25,
+			message: messages.rejectedClosingSingleLine,
+		},
+		{
+			description: `two spaces behind the opening parenthesis and a tab in front of the closing one`,
+			code: `@media (  max-width: 300px\t) {}`,
+			fixed: `@media (max-width: 300px) {}`,
+			warnings: [
+				{
+					line: 1,
+					column: 9,
+					message: messages.rejectedOpeningSingleLine,
+				},
+				{
+					line: 1,
+					column: 27,
+					message: messages.rejectedClosingSingleLine,
+				},
+			],
+		},
+		{
+			description: `the one run of a pair holding nothing`,
+			code: `@media ( ) {}`,
+			fixed: `@media () {}`,
+			line: 1,
+			column: 9,
+			message: messages.rejectedOpeningSingleLine,
+		},
+		{
+			description: `a single-line inner pair inside a multiline outer one, whose breaks the fix keeps`,
+			code: `
+				@media (
+				    ( width: 1px )
+				) {}
+			`,
+			fixed: `
+				@media (
+				    (width: 1px)
+				) {}
+			`,
+			warnings: [
+				{
+					line: 2,
+					column: 6,
+					message: messages.rejectedOpeningSingleLine,
+				},
+				{
+					line: 2,
+					column: 17,
+					message: messages.rejectedClosingSingleLine,
+				},
+			],
+		},
+		{
+			description: `a call inside a single-line feature`,
+			code: `@media (a: calc( 1px )) {}`,
+			fixed: `@media (a: calc(1px)) {}`,
+			warnings: [
+				{
+					line: 1,
+					column: 17,
+					message: messages.rejectedOpeningSingleLine,
+				},
+				{
+					line: 1,
+					column: 21,
+					message: messages.rejectedClosingSingleLine,
+				},
+			],
+		},
+	],
+})
+
+testRule({
+	ruleName,
+	config: [`always-single-line`],
+
+	accept: [
+		{
+			description: `a space inside each parenthesis`,
+			code: `@media ( max-width: 300px ) {}`,
+		},
+		{
+			description: `a query broken over lines, whose inner pairs are already spaced`,
+			code: `
+				@media (
+				  ( width: 768px )
+				  and ( width: 1440px )
+				) {}
+			`,
+		},
+		{
+			description: `a feature holding nothing but one space`,
+			code: `@media ( ) {}`,
+		},
+		{
+			description: `a feature holding a multiline comment`,
+			code: `@media (a: 1 /* x\ny */) {}`,
+		},
+		{
+			description: `a query broken with a Windows pair, whose inner pair is spaced`,
+			code: `@media (\r\n  ( width: 1px )\r\n) {}`,
+		},
+	],
+
+	reject: [
+		{
+			description: `no space inside either parenthesis`,
+			code: `@media (max-width: 300px) {}`,
+			fixed: `@media ( max-width: 300px ) {}`,
+			warnings: [
+				{
+					line: 1,
+					column: 9,
+					message: messages.expectedOpeningSingleLine,
+				},
+				{
+					line: 1,
+					column: 24,
+					message: messages.expectedClosingSingleLine,
+				},
+			],
+		},
+		{
+			description: `no space behind the opening parenthesis`,
+			code: `@media (max-width: 300px ) {}`,
+			fixed: `@media ( max-width: 300px ) {}`,
+			line: 1,
+			column: 9,
+			message: messages.expectedOpeningSingleLine,
+		},
+		{
+			description: `no space in front of the closing parenthesis`,
+			code: `@media ( max-width: 300px) {}`,
+			fixed: `@media ( max-width: 300px ) {}`,
+			line: 1,
+			column: 25,
+			message: messages.expectedClosingSingleLine,
+		},
+		{
+			description: `two spaces behind the opening parenthesis and a tab in front of the closing one`,
+			code: `@media (  max-width: 300px\t) {}`,
+			fixed: `@media ( max-width: 300px ) {}`,
+			warnings: [
+				{
+					line: 1,
+					column: 9,
+					message: messages.expectedOpeningSingleLine,
+				},
+				{
+					line: 1,
+					column: 27,
+					message: messages.expectedClosingSingleLine,
+				},
+			],
+		},
+		{
+			description: `a pair holding nothing`,
+			code: `@media () {}`,
+			fixed: `@media ( ) {}`,
+			line: 1,
+			column: 9,
+			message: messages.expectedOpeningSingleLine,
+		},
+		{
+			description: `a single-line inner pair inside a multiline outer one, whose breaks the fix keeps`,
+			code: `
+				@media (
+				  (width: 1px)
+				) {}
+			`,
+			fixed: `
+				@media (
+				  ( width: 1px )
+				) {}
+			`,
+			warnings: [
+				{
+					line: 2,
+					column: 4,
+					message: messages.expectedOpeningSingleLine,
+				},
+				{
+					line: 2,
+					column: 13,
+					message: messages.expectedClosingSingleLine,
+				},
+			],
+		},
+		{
+			description: `a call inside a feature, both pairs short of their spaces`,
+			code: `@media (a: calc(1px)) {}`,
+			fixed: `@media ( a: calc( 1px ) ) {}`,
+			warnings: [
+				{
+					line: 1,
+					column: 9,
+					message: messages.expectedOpeningSingleLine,
+				},
+				{
+					line: 1,
+					column: 20,
+					message: messages.expectedClosingSingleLine,
+				},
+				{
+					line: 1,
+					column: 17,
+					message: messages.expectedOpeningSingleLine,
+				},
+				{
+					line: 1,
+					column: 19,
+					message: messages.expectedClosingSingleLine,
+				},
+			],
 		},
 	],
 })

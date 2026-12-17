@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com), and 
 ### Added
 
 - `configs.recommended.customize()` overrides a few rules of the recommended preset across every syntax namespace at once, and sets `severity` and `disableFix` for the plugin's rules alone, which `defaultSeverity` cannot scope. See [Configs](https://stylelint-stylistic.github.io/user-guide/configs#overriding-rules-across-every-syntax).
+- The [`media-feature-parentheses-space-inside`](https://stylelint-stylistic.github.io/rules/media-feature-parentheses-space-inside) rule now takes `"always-single-line"` and `"never-single-line"` (see [#753](https://github.com/stylelint-stylistic/stylelint-stylistic/issues/753)), which ask for a single space or no whitespace inside the parentheses of a single-line media feature only, so a feature written over lines keeps its own breaks under `--fix`.
 
 ## [6.0.2] — 2026–12–04
 

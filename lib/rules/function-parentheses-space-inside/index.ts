@@ -4,6 +4,7 @@ import stylelint from "stylelint"
 import { css } from "../../syntaxes/css/index.ts"
 import type { InlineCommentReading, Syntax } from "../../syntaxes/index.ts"
 import { applyEditsFromEnd, type Edit } from "../../utils/applyEditsFromEnd/index.ts"
+import { closesAnInlineComment } from "../../utils/closesAnInlineComment/index.ts"
 import { declarationValueIndex } from "../../utils/declarationValueIndex/index.ts"
 import { defineMessages, defineRule, type RuleScope } from "../../utils/defineRule/index.ts"
 import { editsOpenNoComment } from "../../utils/editsOpenNoComment/index.ts"
@@ -57,16 +58,6 @@ function isFunctionParsedAsWritten (syntax: Syntax, valueNode: FunctionNode, ind
 
 	// After `unclosed`: an unclosed node's end index is no `)`
 	return !findCommentSpanAt(valueNode.sourceEndIndex - 1, comments)
-}
-
-/**
- * Asks whether a `//` comment the syntax closes stands inside a function, which ends a line to the language wherever it closes.
- * @param valueNode - The function.
- * @param comments - The value's comment spans.
- * @returns True where such a comment closes short of the function's `)`.
- */
-function closesAnInlineComment (valueNode: FunctionNode, comments: CommentSpan[]): boolean {
-	return comments.some(({ start, end, isInline }) => isInline && start > valueNode.sourceIndex && end < valueNode.sourceEndIndex - 1)
 }
 
 /**
