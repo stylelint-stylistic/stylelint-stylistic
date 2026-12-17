@@ -57,7 +57,7 @@
 		"medeo-font": "^1",
 		"oxlint": "^1",
 		"postcss-html": "^2",
-		"postcss-less": "^8",
+		"postcss-less": "^9",
 		"postcss-scss": "^4",
 		"postcss-styled-syntax": "~0.7",
 		"stylelint": "^18",

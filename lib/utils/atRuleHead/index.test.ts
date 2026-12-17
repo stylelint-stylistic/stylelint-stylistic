@@ -24,8 +24,8 @@ describe(`atRuleHead`, () => {
 		expect(check(`a {\n\t.m\n\t// c\n}`, less)).toEqual({ head: `@m`, swallowedLines: `\n\t// c` })
 	})
 
-	it(`the same comment in front of an at-rule's opening brace, kept in the head`, () => {
-		expect(check(`@media (a)\n\t// c\n{\n\tb { c: d; }\n}`, less)).toEqual({ head: `@media (a)\n\t// c`, swallowedLines: `` })
+	it(`the same comment in front of an at-rule's opening brace, which the parser files in the run in front of it, measured with the params by the caller`, () => {
+		expect(check(`@media (a)\n\t// c\n{\n\tb { c: d; }\n}`, less)).toEqual({ head: `@media (a)`, swallowedLines: `` })
 	})
 
 	it(`a vertical tab and a no-break space closing the params, words to the tokenizer and kept in the head`, () => {

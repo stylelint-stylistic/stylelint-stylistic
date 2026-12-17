@@ -42,9 +42,10 @@ testRule({
 
 	reject: [
 		{
+			// The space taken away welds the double slash to the word in front of it, which the tokenizer then no longer reads as a comment, so the printed file spells it as a block one
 			description: `a single space behind the comma and an end-of-line comment behind the space`,
 			code: `a {\n\tb: f(1, // c\n\t\t2);\n}\n`,
-			fixed: `a {\n\tb: f(1,// c\n\t\t2);\n}\n`,
+			fixed: `a {\n\tb: f(1,/* c*/\n\t\t2);\n}\n`,
 			line: 2,
 			column: 8,
 			message: messages.rejectedAfterMultiLine(),

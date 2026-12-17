@@ -1,5 +1,5 @@
 import { type AtRule, type Declaration, type Document, parse, type Root, type Rule } from "postcss"
-import { parse as parseLess } from "postcss-less"
+import less, { parse as parseLess } from "postcss-less"
 import { parse as parseScss, stringify as stringifyScss } from "postcss-scss"
 import { describe, expect, it } from "vitest"
 
@@ -70,14 +70,15 @@ describe(`writePrintedText`, () => {
 		expect(node.value).toBe(`0  1px`)
 	})
 
-	it(`writes the selector's raw copy where postcss-less keeps comments out of the selector`, () => {
+	it(`writes the selector's copies where postcss-less keeps comments out of the selector, the raw a block comment and the printed copy the file's`, () => {
 		let node = lessRule(`a // c\n, b {}`)
 
 		writePrintedText(node, `a // c\r\n, b`)
 
 		expect(node.selector).toBe(`a \n, b`)
-		expect(node.raws.selector?.raw).toBe(`a // c\r\n, b`)
-		expect(node.toString()).toBe(`a // c\r\n, b {}`)
+		expect(node.raws.selector?.raw).toBe(`a /* c*/\r\n, b`)
+		expect((node.raws.selector as SyntaxRaw | undefined)?.less).toBe(`a // c\r\n, b`)
+		expect(node.toString(less)).toBe(`a // c\r\n, b {}`)
 	})
 
 	it(`writes the copy the syntax prints`, () => {

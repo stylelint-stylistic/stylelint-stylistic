@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com), and 
 
 ### Fixed
 
-- The plugin is now adapted to the `postcss-less` update to version 8, and should work more correctly with Less code. But this update may require adjustments to the Less code - use `--fix` to automatically fix it.
+- The plugin is now adapted to the `postcss-less` update to versions 8 and 9, and should work more correctly with Less code. But this update may require adjustments to the Less code - use `--fix` to automatically fix it.
 
 ## [6.0.2] — 2026–12–04
 

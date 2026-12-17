@@ -85,13 +85,14 @@ describe(`restoreMixinFlagRuns`, () => {
 		expect(root.toString(less)).toBe(`a {}\n.m() !important\n\t/* c */\n`)
 	})
 
-	it(`leaves a call whose flag stands in front of a double-slash comment the parser filed as params`, () => {
+	it(`parts the run around a call's flag standing in front of a double-slash comment, which the parser filed in the run in front of the brace`, () => {
 		let root = restored(`a {\n\t.m() !important // c\n}`)
 		let call = firstAtRule(root)
 
-		expect(call.params).toBe(`()  // c`)
-		expect(call.raws.between).toBe(`\n`)
-		expect(call.raws.important).toBe(`!important`)
+		expect(call.params).toBe(`()`)
+		expect(call.raws.between).toBe(` `)
+		expect(call.raws.important).toBe(`!important // c`)
+		expect(root.toString(less)).toBe(`a {\n\t.m() !important // c\n}`)
 	})
 
 	it(`reads an embedded stylesheet at its offsets in the page`, () => {

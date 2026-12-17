@@ -1,11 +1,12 @@
 import type { AtRule, Comment, Declaration, Document, Node, Parser, Root, Rule, Source as NodeSource, Syntax } from "postcss"
 import type { FunctionNode, Node as ValueParserNode } from "postcss-value-parser"
 
-/** The raw of a selector, value or params: the text with comments in `raw`, the cleaned `value`, and under `postcss-scss` the printed `scss` copy with every `//` comment in place. */
+/** The raw of a selector, value or params: the text with comments in `raw`, the cleaned `value`, and the copy the syntax prints with every `//` comment in place, `scss` under `postcss-scss` and `less` under `postcss-less`. */
 export type SyntaxRaw = {
 	raw: string,
 	value: string,
 	scss?: string,
+	less?: string,
 }
 
 /** The source of a root `postcss-html` read out of a page: `style` attribute or not, the language named, the syntax used. */

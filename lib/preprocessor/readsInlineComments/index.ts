@@ -3,7 +3,7 @@ import type { PostcssResult } from "stylelint"
 
 import type { CommentReading } from "../../utils/findCommentSpans/index.ts"
 import { nodeSyntax } from "../../utils/nodeSyntax/index.ts"
-import { isSyntax } from "../../utils/typeGuards/index.ts"
+import { isSyntax, type SyntaxRaw } from "../../utils/typeGuards/index.ts"
 import { isInlineComment } from "../isInlineComment/index.ts"
 
 /** What a syntax makes of a `//` comment: whether it spells one, whether it keeps one in the value a rule reads, whether its own tokenizer reads one, whether a form feed closes one, and whether it answered for itself rather than getting the default, which reads a comment as a comment; a gate refusing a file on the syntax's own account must not refuse one on the default. */
@@ -83,11 +83,11 @@ function probeSyntax (syntax?: unknown): InlineCommentReading {
 				if (isInlineComment(comment)) reading.spells = true
 			})
 		}
-		// `keeps` turns on a `//` surviving in the raw, the copy a rule reads
+		// `keeps` turns on a `//` surviving in the text a rule reads, which `postcss-less` 9 keeps in a `less` copy beside the rewritten raw
 		probe.walkDecls((decl) => {
-			let raws = decl.raws
+			let raws = decl.raws.value as SyntaxRaw | undefined
 
-			if (((raws.value && raws.value.raw) || decl.value).includes(`//`)) reading.keeps = true
+			if (((raws && (raws.less ?? raws.raw)) || decl.value).includes(`//`)) reading.keeps = true
 		})
 	}
 	catch {

@@ -227,8 +227,8 @@ importers:
         specifier: ^2
         version: 2.0.1(postcss@8.5.33)
       postcss-less:
-        specifier: ^8
-        version: 8.1.0(postcss@8.5.33)
+        specifier: ^9
+        version: 9.0.0(postcss@8.5.33)
       postcss-scss:
         specifier: ^4
         version: 4.0.9(postcss@8.5.33)
@@ -1431,8 +1431,8 @@ packages:
     peerDependencies:
       postcss: ^8.5.0
 
-  postcss-less@8.1.0:
-    resolution: {integrity: sha512-zxF4VAtac4EBH6ws1w7hVz7ygPnA8W5RVXi+BGvsjVUPd+TPqLaLI2JJXVYnBBpOFoux81na42SOrWCZykH80w==}
+  postcss-less@9.0.0:
+    resolution: {integrity: sha512-o9z2tbbU5xMSHpTsfa6z7QDfQSrmO5Nazo/bNd8Jy9SAMSWDA03AM71N94+wzjQmNVohDgvJKWkz3eWphaJrWQ==}
     engines: {node: '>=22'}
     peerDependencies:
       postcss: ^8.5.33
@@ -2562,7 +2562,7 @@ snapshots:
       postcss: 8.5.33
       postcss-safe-parser: 7.1.0(postcss@8.5.33)
 
-  postcss-less@8.1.0(postcss@8.5.33):
+  postcss-less@9.0.0(postcss@8.5.33):
     dependencies:
       postcss: 8.5.33
 
