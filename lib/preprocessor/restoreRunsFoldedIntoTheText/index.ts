@@ -1,6 +1,6 @@
 import type { AtRule, ChildNode, Container, Declaration, Root, Rule } from "postcss"
 
-import { HEX_ESCAPE_PAST_SIX_DIGITS, TRAILING_CSS_WHITESPACE, TRAILING_HEX_ESCAPE_PAST_SIX_DIGITS } from "../../regexps.ts"
+import { HEX_ESCAPE_PAST_SIX_DIGITS, HEX_ESCAPE_WITH_TERMINATOR, LINE_BREAK, TRAILING_CSS_WHITESPACE, TRAILING_HEX_ESCAPE, TRAILING_HEX_ESCAPE_PAST_SIX_DIGITS } from "../../regexps.ts"
 import type { Syntax } from "../../syntaxes/index.ts"
 import { hasBlock } from "../../utils/hasBlock/index.ts"
 import { isCustomProperty } from "../../utils/isCustomProperty/index.ts"
@@ -19,7 +19,9 @@ import { isDeclaration } from "../../utils/typeGuards/index.ts"
  * @param syntax - The syntax printing it back.
  */
 export function restoreRunsFoldedIntoTheText (root: Root, syntax: Syntax): void {
-	if (!HEX_ESCAPE_PAST_SIX_DIGITS.test(root.source?.input.css ?? ``)) return
+	let text = root.source?.input.css ?? ``
+
+	if (!HEX_ESCAPE_PAST_SIX_DIGITS.test(text) && !HEX_ESCAPE_WITH_TERMINATOR.test(text)) return
 
 	root.walk((node: ChildNode) => {
 		// A Sass nested property is a declaration carrying a block, whose brace opens behind the run its own value holds, not behind a selector
@@ -93,14 +95,16 @@ function restoreValue (syntax: Syntax, decl: Declaration, container: Container):
 }
 
 /**
- * Returns the whitespace a text ends in where the hexadecimal escape before it has closed on its six digits, which the grammar reads as a name character of its own and the tokenizer swallows into the escape's word.
+ * Returns the whitespace a text ends in where a hexadecimal escape stands right in front of it and the run is the seventh digit's or holds a line break, both of which end a line the tokenizer swallowed into the escape's word.
  *
- * Whichever whitespace it is, of however many characters: the tokenizer swallows one space and nothing else, and PostCSS hands the last whitespace token of a value back to the block, so a text that reaches here holds that one space and nothing behind it.
+ * Whichever whitespace it is, of however many characters: the tokenizer swallows one, and PostCSS hands the last whitespace token of a value back to the block, so a text that reaches here holds that one and nothing behind it. A space or tab behind six digits or fewer closes the escape and is left in the text, a character of it; a break there ends a line all the same, and the rules read lines in the raw behind the value.
  * @param text - The head or the value.
- * @returns The run, empty where the text ends on none or on the closing whitespace of an escape.
+ * @returns The run, empty where the text ends on none or on a run left in the text.
  */
 function foldedRunAtEnd (text: string): string {
 	let run = (text.match(TRAILING_CSS_WHITESPACE) as RegExpMatchArray)[0]
+	let head = text.slice(0, text.length - run.length)
+	let closesAShortEscape = LINE_BREAK.test(run) && TRAILING_HEX_ESCAPE.test(head)
 
-	return run !== `` && TRAILING_HEX_ESCAPE_PAST_SIX_DIGITS.test(text.slice(0, text.length - run.length)) ? run : ``
+	return run !== `` && (TRAILING_HEX_ESCAPE_PAST_SIX_DIGITS.test(head) || closesAShortEscape) ? run : ``
 }

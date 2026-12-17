@@ -68,7 +68,7 @@ describe(`declarationValueAsSpelled`, () => {
 		expect(valueOf(`a { --b: x\n; }`, { [TRAILING]: `never` })).toBe(`x`)
 	})
 
-	it(`the same custom property behind a flag spelled with a space, which leaves the value's trailing run in front of the flag, inside the declaration`, () => {
-		expect(valueOf(`a { --b: x\n! important\n}`)).toBe(`x\n`)
+	it(`the same custom property behind a flag spelled with a space, whose run in front of it the parser keeps in the flag's raw`, () => {
+		expect(valueOf(`a { --b: x\n! important\n}`)).toBe(`x`)
 	})
 })

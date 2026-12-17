@@ -142,6 +142,9 @@ export const HEX_COLOR = /^#[\da-z]+/iu
 /** The one whitespace character closing a hexadecimal escape; a Windows pair counts as one. */
 export const HEX_ESCAPE_TERMINATOR = /^(?:\r\n|[ \t\n\r\f])$/u
 
+/** A hexadecimal escape with the one whitespace character closing it, a Windows pair counting as one. */
+export const HEX_ESCAPE_WITH_TERMINATOR = /\\[\da-f]{1,6}(?:\r\n|[ \t\n\r\f])/iu
+
 /** One UTF-16 unit of a CSS identifier, an escape aside; a surrogate half answers for itself, so every character above the basic plane counts. */
 export const IDENTIFIER_CODE_POINT = /[\w\-\u00B7\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u037D\u037F-\u1FFF\u200C-\u200D\u203F\u2040\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uD800-\uDFFF\uF900-\uFDCF\uFDF0-\uFFFD]/u
 

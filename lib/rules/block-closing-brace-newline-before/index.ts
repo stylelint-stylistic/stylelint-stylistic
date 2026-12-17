@@ -1,7 +1,7 @@
 import type { ChildNode, Container } from "postcss"
 import stylelint, { type PostcssResult } from "stylelint"
 
-import { EVERY_WHITESPACE, INLINE_COMMENT_BREAK, LEADING_LINE_BREAK, SEMICOLON_RUN, TRAILING_LINE_BREAK_AND_INDENTATION } from "../../regexps.ts"
+import { EVERY_WHITESPACE, INLINE_COMMENT_BREAK, LEADING_LINE_BREAK, SEMICOLON_RUN, TRAILING_CSS_WHITESPACE, TRAILING_HEX_ESCAPE, TRAILING_LINE_BREAK_AND_INDENTATION } from "../../regexps.ts"
 import { css } from "../../syntaxes/css/index.ts"
 import type { Syntax } from "../../syntaxes/index.ts"
 import { blockString } from "../../utils/blockString/index.ts"
@@ -107,6 +107,22 @@ function stripTrailingBreakForTrailingSemicolon (after: string, statement: Child
 	return trailingSemicolonWritesBeforeBrace(statement, result) ? after.replace(TRAILING_LINE_BREAK_AND_INDENTATION, ``) : after
 }
 
+/**
+ * Takes the whitespace closing a hexadecimal escape out of a declaration's value, where a break is written right behind it: the break closes the escape as well, and the whitespace in front of it would trail its line.
+ * @param syntax - The syntax the rule is built over, which reads and writes the value.
+ * @param node - The block's last node, where it has one.
+ */
+function takeTheEscapeTerminatorOut (syntax: Syntax, node: ChildNode | undefined): void {
+	if (!node || !isDeclaration(node) || node.important) return
+
+	let text = syntax.read(node)
+	let run = (text.match(TRAILING_CSS_WHITESPACE) as RegExpMatchArray)[0]
+
+	if (run === `` || !TRAILING_HEX_ESCAPE.test(text.slice(0, text.length - run.length))) return
+
+	syntax.write(node, text.slice(0, text.length - run.length))
+}
+
 /** `always` a newline before the closing brace; `always-multi-line` asks it, and `never-multi-line` refuses whitespace there, in a multi-line block only. */
 export type PrimaryOption = `always` | `always-multi-line` | `never-multi-line`
 
@@ -207,6 +223,8 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 					...(isFixable && {
 						fix: (): void => {
 							if (typeof getBlockTailAsClosed(syntax, statement, result) !== `string`) return
+
+							if (LEADING_LINE_BREAK.test(writtenRun)) takeTheEscapeTerminatorOut(syntax, last)
 
 							setBlockTailAsClosed(syntax, statement, result, written)
 						},
