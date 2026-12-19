@@ -16,10 +16,6 @@ npm add -D stylelint @stylistic/stylelint-plugin
 bun add -D stylelint @stylistic/stylelint-plugin
 ```
 
-```shell [deno]
-deno add -D stylelint @stylistic/stylelint-plugin
-```
-
 ```shell [yarn]
 yarn add -D stylelint @stylistic/stylelint-plugin
 ```
@@ -70,10 +66,6 @@ npx stylelint "**/*.css"
 bun stylelint "**/*.css"
 ```
 
-```shell [deno]
-deno run --allow-read npm:stylelint "**/*.css"
-```
-
 ```shell [yarn]
 yarn stylelint "**/*.css"
 ```
@@ -94,10 +86,6 @@ npx stylelint "**/*.css" --fix
 
 ```shell [bun]
 bun stylelint "**/*.css" --fix
-```
-
-```shell [deno]
-deno run --allow-read --allow-write npm:stylelint "**/*.css" --fix
 ```
 
 ```shell [yarn]
