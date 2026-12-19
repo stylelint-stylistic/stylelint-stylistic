@@ -106,14 +106,9 @@
 	}
 }
 
-@media (prefers-color-scheme: dark) {
-	/* Shiki writes both themes onto every token and the default theme picks one by that class, so the dark one is picked here. The token carries its color inline, which is why this takes `!important`. */
-	.vp-doc [class*="language-"] code span {
-		color: var(--shiki-dark, inherit) !important;
-		font-style: var(--shiki-dark-font-style, inherit) !important;
-		font-weight: var(--shiki-dark-font-weight, inherit) !important;
-		text-decoration: var(--shiki-dark-text-decoration, inherit) !important;
-	}
+/* Microlighter paints the tokens of a code block from the palette of the theme the body names; the plate under them stays VitePress's own. */
+[data-syntax-theme="github"] {
+	--syntax-background: var(--vp-code-block-bg);
 }
 
 .VPHero {

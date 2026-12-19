@@ -41,6 +41,19 @@ const STYLESHEET_PRELOAD = /<link rel="preload stylesheet"([^>]*?) as="style"/gu
 /** The stand-in for the default theme's overflow engine of the navbar. */
 const NO_NAV_OVERFLOW = fileURLToPath(new URL(`theme/no-nav-overflow.ts`, import.meta.url))
 
+/**
+ * Escapes the code of a fence, which microlighter highlights in the browser: it reads the text of the block, so the build hands the code over as text, where the default highlighter would write Shiki's token markup instead.
+ * @param code - The code a fence holds.
+ * @returns The code as HTML text.
+ */
+function escapeCode (code: string): string {
+	return code
+		.replaceAll(`&`, `&amp;`)
+		.replaceAll(`<`, `&lt;`)
+		.replaceAll(`>`, `&gt;`)
+		.replaceAll(`"`, `&quot;`)
+}
+
 let { version } = JSON.parse(readFileSync(`${ROOT}package.json`, `utf8`)) as { version: string }
 
 /**
@@ -177,6 +190,8 @@ export default defineConfig({
 		if (pageData.filePath.startsWith(`lib/rules/`)) pageData.frontmatter.pageClass = `rule-page`
 	},
 	markdown: {
+		// A `highlight` of our own is what keeps Shiki out of the build: without it VitePress highlights every fence itself and writes token spans, which microlighter neither needs nor reads.
+		highlight: escapeCode,
 		config (md) {
 			let renderLink = md.renderer.rules.link_open ?? ((tokens, idx, options, _env, self): string => self.renderToken(tokens, idx, options))
 			let renderCode = md.renderer.rules.code_inline ?? ((tokens, idx, options, _env, self): string => self.renderToken(tokens, idx, options))
@@ -207,6 +222,8 @@ export default defineConfig({
 	// The public directory is resolved against `srcDir`, which here is the root of the repository, so the site's own one has to be named.
 	vite: {
 		publicDir: `docs/public`,
+		// microlighter loads a grammar by a dynamic import, and Vite leaves those in `node_modules` alone by default: the site would build with no grammar in it, and no code block would be colored. Expanding them costs one on-demand chunk per language.
+		build: { dynamicImportVarsOptions: { exclude: [] } },
 		// The bar folds its units into a `⋯` menu as it runs short of room, which for a single icon trades it for another one; the theme's engine for it is replaced, and the burger alone folds the bar on a narrow screen.
 		resolve: { alias: [{ find: /^\.\.\/composables\/nav-overflow$/u, replacement: NO_NAV_OVERFLOW }] },
 	},

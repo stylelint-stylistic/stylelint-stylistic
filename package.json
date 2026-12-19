@@ -55,6 +55,7 @@
 		"@types/node": "^26",
 		"@vitest/coverage-v8": "^5",
 		"medeo-font": "^1",
+		"microlighter": "^2",
 		"oxlint": "^1",
 		"postcss-html": "^2",
 		"postcss-less": "^9",

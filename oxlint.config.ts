@@ -21,8 +21,9 @@ export default defineConfig({
 	},
 	"overrides": [
 		{
-			// The site's theme entry imports its stylesheet for the effect alone, which is the only way VitePress takes one.
+			// The site's theme entry runs in the browser, and imports its stylesheet for the effect alone, which is the only way VitePress takes one.
 			files: [`docs/.vitepress/theme/index.ts`],
+			env: { browser: true },
 			rules: {
 				"import/no-unassigned-import": `off`,
 			},

@@ -227,6 +227,9 @@ importers:
       medeo-font:
         specifier: ^1
         version: 1.1.0
+      microlighter:
+        specifier: ^2
+        version: 2.2.0
       node:
         specifier: runtime:>=26.15
         version: runtime:26.15.0
@@ -1216,6 +1219,10 @@ packages:
     peerDependenciesMeta:
       next:
         optional: true
+
+  microlighter@2.2.0:
+    resolution: {integrity: sha512-XFUHmKclX4taKWVpYkqJ/GlfUS27FzQTCph1u3v9OwkmQJGXry3Pk1e7SivLz6xGOCxRVyi3DSrztF3e460jrg==}
+    engines: {node: '>=18'}
 
   micromark-util-character@2.1.1:
     resolution: {integrity: sha512-wv8tdUTJ3thSFFFJKtpYKOYiGP2+v96Hvk4Tu8KpCAsTMs6yi+nVmGh1syvSCsaxz45J6Jbw+9DD6g97+NV67Q==}
@@ -2454,6 +2461,8 @@ snapshots:
   mdn-data@2.27.1: {}
 
   medeo-font@1.1.0: {}
+
+  microlighter@2.2.0: {}
 
   micromark-util-character@2.1.1:
     dependencies:
