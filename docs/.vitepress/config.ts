@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
+import browserslist from "browserslist"
+import browserslistToEsbuild from "browserslist-to-esbuild"
+import { browserslistToTargets } from "lightningcss"
 import { type DefaultTheme, defineConfig } from "vitepress"
 
 import { namespaces } from "../../lib/syntaxes/index.ts"
@@ -10,6 +13,15 @@ import { readRules } from "./readRules.ts"
 
 /** The root of the repository, which is the root the site is built from: every README of a rule and of a namespace stays where it lies, and `rewritePath` names the page it is served as. */
 const ROOT = fileURLToPath(new URL(`../../`, import.meta.url))
+
+/** The browser queries of `.browserslistrc`, which Vite passes to neither of its CSS tools on its own. */
+const QUERIES = browserslist.loadConfig({ file: ROOT }) ?? []
+
+/** Those queries as lightningcss reads them: what it keeps as written and what it lowers. */
+const CSS_TARGETS = browserslistToTargets(browserslist(QUERIES))
+
+/** Those queries as Vite reads them for the scripts, and for the CSS minifier through `build.cssTarget`. */
+const JS_TARGETS = browserslistToEsbuild(QUERIES)
 
 /** The site itself, which a card has to name in full. */
 const SITE = `https://stylelint-stylistic.github.io/`
@@ -223,7 +235,17 @@ export default defineConfig({
 	vite: {
 		publicDir: `docs/public`,
 		// microlighter loads a grammar by a dynamic import, and Vite leaves those in `node_modules` alone by default: the site would build with no grammar in it, and no code block would be colored. Expanding them costs one on-demand chunk per language.
-		build: { dynamicImportVarsOptions: { exclude: [] } },
+		build: {
+			dynamicImportVarsOptions: { exclude: [] },
+			// The CSS minifier is lightningcss, and it reads its targets from `cssTarget`, which falls back to `target`: the same browsers as `.browserslistrc`, in esbuild's spelling.
+			target: JS_TARGETS,
+			cssMinify: `lightningcss`,
+		},
+		css: {
+			// The transformer gets the targets directly, in lightningcss's own spelling, so `light-dark()` survives for a browser that reads it and is lowered only for one that does not.
+			transformer: `lightningcss`,
+			lightningcss: { targets: CSS_TARGETS },
+		},
 		// The bar folds its units into a `⋯` menu as it runs short of room, which for a single icon trades it for another one; the theme's engine for it is replaced, and the burger alone folds the bar on a narrow screen.
 		resolve: { alias: [{ find: /^\.\.\/composables\/nav-overflow$/u, replacement: NO_NAV_OVERFLOW }] },
 	},
