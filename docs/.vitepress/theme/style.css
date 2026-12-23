@@ -54,6 +54,12 @@
 	/* The default theme's palette, every token with the value it gives in light beside the site's own in dark, so no color of the site is left half in this file and half in the theme. */
 	--vp-c-white: #fff;
 	--vp-c-black: #000;
+	/* The sidebar's shadow is read under this spelling in the default theme, which defines `--vp-shadow-3` without the `c`: defined here so that declaration resolves, the dark scheme's smaller shadow under the media query, since `light-dark()` takes colors only. */
+	--vp-c-shadow-3: var(--vp-shadow-3);
+
+	@media (prefers-color-scheme: dark) {
+		--vp-c-shadow-3: var(--vp-shadow-1);
+	}
 	--vp-c-neutral:
 		light-dark(
 			var(--vp-c-black),
@@ -241,13 +247,6 @@
 :focus-visible:not(.search-input) {
 	outline: revert;
 	outline-offset: 2px;
-}
-
-@media (prefers-color-scheme: dark) {
-	/* The default theme lifts the sidebar off the page in the dark scheme, under the same dead class. */
-	.VPSidebar {
-		box-shadow: var(--vp-shadow-1);
-	}
 }
 
 /* Microlighter paints the tokens of a code block from the palette of the theme the body names; the plate under them stays VitePress's own. */
