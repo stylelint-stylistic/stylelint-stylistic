@@ -80,7 +80,7 @@ function escapeCode (code: string): string {
 }
 
 /**
- * Drops the default theme's own color blocks and its rules for the spans of the old highlighter from the built CSS: the site's stylesheet already defines every token they name, and no span is ever written. A block the minifier spells differently is simply left as it stands.
+ * Drops the default theme's own color blocks and its rules for the spans of the old highlighter from the built CSS: the site's stylesheet already defines every token they name, and no span is ever written. A block the minifier spells differently is simply left as it stands. A stylesheet the transform never layered is wrapped in the same layer here, so no unlayered default outranks the layered rules it defaults.
  * @returns A plugin that trims each stylesheet as the bundle is written.
  */
 function stripThemeColors (): Plugin {
@@ -91,12 +91,49 @@ function stripThemeColors (): Plugin {
 			for (let chunk of Object.values(bundle)) {
 				if (chunk.type !== `asset` || !chunk.fileName.endsWith(`.css`)) continue
 
-				chunk.source = String(chunk.source)
+				let css = String(chunk.source)
 					.replaceAll(DARK_TOKENS, ``)
 					.replaceAll(THEME_COLORS, ``)
 					.replaceAll(GRADED_COLORS, ``)
 					.replaceAll(SHIKI_SPANS, ``)
+
+				chunk.source = css.startsWith(`@layer vendor`) ? css : `@layer vendor{${css}}`
 			}
+		},
+	}
+}
+
+/** A stylesheet of a dependency or of the default theme, by the path Vite loads it under: its own files are the ones that stay unlayered. */
+const FOREIGN_CSS = /[\\/]node_modules[\\/].*(?:\.css(?:$|\?)|type=style)/u
+
+/**
+ * Wraps every stylesheet that is not written in this repository in a single layer, so the site's own rules win over them whatever their specificity: a scoped style of the theme outranks a plain class of ours, but no layered rule outranks an unlayered one. `@import` cannot stand inside a layer, so a file's leading imports stay above it and what they pull in is not layered. The theme's icons stylesheet is the one exception: VitePress emits a second icons stylesheet of its own after the bundle, unlayered and with an empty glyph as its default, which would outrank every layered glyph — left unlayered, the glyphs win on specificity as they did before.
+ * @returns A plugin that layers each foreign stylesheet before the CSS pipeline reads it.
+ */
+function layerForeignCss (): Plugin {
+	return {
+		name: `layer-foreign-css`,
+		enforce: `pre`,
+		transform (code, id): string | undefined {
+			if (!FOREIGN_CSS.test(id) || (/[\\/]icons\.css(?:$|\?)/u).test(id)) return undefined
+
+			let imports: string[] = []
+			let rest: string[] = []
+			let importing = true
+
+			for (let line of code.split(`\n`)) {
+				let trimmed = line.trim()
+
+				if (importing && (trimmed === `` || trimmed.startsWith(`@import`))) {
+					imports.push(line)
+				}
+				else {
+					importing = false
+					rest.push(line)
+				}
+			}
+
+			return [...imports, `@layer vendor {`, ...rest, `}`].join(`\n`)
 		},
 	}
 }
@@ -269,7 +306,7 @@ export default defineConfig({
 	// The public directory is resolved against `srcDir`, which here is the root of the repository, so the site's own one has to be named.
 	vite: {
 		publicDir: `docs/public`,
-		plugins: [stripThemeColors()],
+		plugins: [stripThemeColors(), layerForeignCss()],
 		// microlighter loads a grammar by a dynamic import, and Vite leaves those in `node_modules` alone by default: the site would build with no grammar in it, and no code block would be colored. Expanding them costs one on-demand chunk per language.
 		build: {
 			dynamicImportVarsOptions: { exclude: [] },
