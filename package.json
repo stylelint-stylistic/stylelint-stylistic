@@ -62,7 +62,7 @@
 		"postcss-scss": "^4",
 		"postcss-styled-syntax": "~0.7",
 		"stylelint": "^18",
-		"tsrs": "latest",
+		"tsrs": "^7",
 		"vitepress": "next",
 		"vitest": "^5",
 		"vue": "^3"
@@ -75,7 +75,7 @@
 		},
 		"packageManager": {
 			"name": "pnpm",
-			"version": ">=12.29",
+			"version": ">=12.30",
 			"onFail": "download"
 		}
 	},
