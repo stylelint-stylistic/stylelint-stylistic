@@ -1,5 +1,5 @@
 /* The site's own tokens, imported from `theme/index.ts` and so read after the default theme.
-   The scheme follows the system alone: `appearance: false` keeps VitePress from ever writing the `dark` class, so every rule the default theme hangs on that class is dead, and what the dark scheme needs is written here under `prefers-color-scheme`. */
+   The scheme follows the system alone: `appearance: false` keeps VitePress from ever writing the `dark` class, so every rule the default theme hangs on that class is dead, and each color of the palette below is written here as `light-dark()` with both schemes spelled out. */
 
 @import "medeo-font/sans.css";
 @import "medeo-font/mono.css";
@@ -51,47 +51,191 @@
 	--vp-button-brand-hover-bg: var(--vp-c-brand-3);
 	--vp-button-brand-active-bg: var(--vp-c-brand-1);
 
-	@media (prefers-color-scheme: dark) {
-		/* The scales the default theme declares under `.dark`, which nothing matches any more; every other token of the theme is built out of these and of the palette below. */
-		--vp-c-neutral: var(--vp-c-white);
-		--vp-c-neutral-inverse: var(--vp-c-black);
-		--vp-c-gray-1: oklch(47% 0.023 248);
-		--vp-c-gray-2: oklch(40% 0.021 259);
-		--vp-c-gray-3: oklch(33% 0.017 266);
-		--vp-c-gray-soft: oklch(55% 0.032 248 / 0.16);
-		--vp-c-indigo-1: oklch(78% 0.112 271);
-		--vp-c-indigo-2: oklch(60% 0.176 271);
-		--vp-c-indigo-3: oklch(54% 0.191 271);
-		--vp-c-indigo-soft: oklch(61% 0.217 276 / 0.16);
-		--vp-c-purple-1: oklch(79% 0.114 300);
-		--vp-c-purple-2: oklch(67% 0.162 300);
-		--vp-c-purple-3: oklch(59% 0.185 300);
-		--vp-c-purple-soft: oklch(66% 0.164 300 / 0.16);
-		--vp-c-green-1: oklch(78% 0.165 158);
-		--vp-c-green-2: oklch(64% 0.133 158);
-		--vp-c-green-3: oklch(55% 0.109 158);
-		--vp-c-green-soft: oklch(70% 0.149 158 / 0.16);
-		--vp-c-yellow-1: oklch(82% 0.141 71);
-		--vp-c-yellow-2: oklch(70% 0.148 71);
-		--vp-c-yellow-3: oklch(57% 0.121 71);
-		--vp-c-yellow-soft: oklch(80% 0.162 71 / 0.16);
-		--vp-c-red-1: oklch(71% 0.166 19);
-		--vp-c-red-2: oklch(64% 0.211 19);
-		--vp-c-red-3: oklch(51% 0.175 19);
-		--vp-c-red-soft: oklch(65% 0.215 19 / 0.16);
-		--vp-c-gutter: oklch(0% 0 0);
+	/* The default theme's palette, every token with the value it gives in light beside the site's own in dark, so no color of the site is left half in this file and half in the theme. */
+	--vp-c-white: #fff;
+	--vp-c-black: #000;
+	--vp-c-neutral:
+		light-dark(
+			var(--vp-c-black),
+			var(--vp-c-white)
+		);
+	--vp-c-neutral-inverse:
+		light-dark(
+			var(--vp-c-white),
+			var(--vp-c-black)
+		);
+	--vp-c-gray-1:
+		light-dark(
+			oklch(90% 0.008 286),
+			oklch(47% 0.023 248)
+		);
+	--vp-c-gray-2:
+		light-dark(
+			oklch(92% 0.007 286),
+			oklch(40% 0.021 259)
+		);
+	--vp-c-gray-3:
+		light-dark(
+			oklch(94% 0.005 286),
+			oklch(33% 0.017 266)
+		);
+	--vp-c-gray-soft:
+		light-dark(
+			oklch(67% 0.031 268 / 0.14),
+			oklch(55% 0.032 248 / 0.16)
+		);
+	--vp-c-indigo-1:
+		light-dark(
+			oklch(47% 0.158 267),
+			oklch(78% 0.112 271)
+		);
+	--vp-c-indigo-2:
+		light-dark(
+			oklch(52% 0.178 267),
+			oklch(60% 0.176 271)
+		);
+	--vp-c-indigo-3:
+		light-dark(
+			oklch(58% 0.144 269),
+			oklch(54% 0.191 271)
+		);
+	--vp-c-indigo-soft:
+		light-dark(
+			oklch(61% 0.215 276 / 0.14),
+			oklch(61% 0.217 276 / 0.16)
+		);
+	--vp-c-purple-1:
+		light-dark(
+			oklch(50% 0.188 295),
+			oklch(79% 0.114 300)
+		);
+	--vp-c-purple-2:
+		light-dark(
+			oklch(54% 0.186 298),
+			oklch(67% 0.162 300)
+		);
+	--vp-c-purple-3:
+		light-dark(
+			oklch(59% 0.185 299),
+			oklch(59% 0.185 300)
+		);
+	--vp-c-purple-soft:
+		light-dark(
+			oklch(66% 0.164 297 / 0.14),
+			oklch(66% 0.164 300 / 0.16)
+		);
+	--vp-c-green-1:
+		light-dark(
+			oklch(51% 0.11 158),
+			oklch(78% 0.165 158)
+		);
+	--vp-c-green-2:
+		light-dark(
+			oklch(60% 0.125 158),
+			oklch(64% 0.133 158)
+		);
+	--vp-c-green-3:
+		light-dark(
+			oklch(64% 0.133 158),
+			oklch(55% 0.109 158)
+		);
+	--vp-c-green-soft:
+		light-dark(
+			oklch(70% 0.149 163 / 0.14),
+			oklch(70% 0.149 158 / 0.16)
+		);
+	--vp-c-yellow-1:
+		light-dark(
+			oklch(52% 0.093 55),
+			oklch(82% 0.141 71)
+		);
+	--vp-c-yellow-2:
+		light-dark(
+			oklch(54% 0.114 75),
+			oklch(70% 0.148 71)
+		);
+	--vp-c-yellow-3:
+		light-dark(
+			oklch(57% 0.121 74),
+			oklch(57% 0.121 71)
+		);
+	--vp-c-yellow-soft:
+		light-dark(
+			oklch(80% 0.162 86 / 0.14),
+			oklch(80% 0.162 71 / 0.16)
+		);
+	--vp-c-red-1:
+		light-dark(
+			oklch(51% 0.18 25),
+			oklch(71% 0.166 19)
+		);
+	--vp-c-red-2:
+		light-dark(
+			oklch(58% 0.193 24),
+			oklch(64% 0.211 19)
+		);
+	--vp-c-red-3:
+		light-dark(
+			oklch(64% 0.171 22),
+			oklch(51% 0.175 19)
+		);
+	--vp-c-red-soft:
+		light-dark(
+			oklch(65% 0.215 16 / 0.14),
+			oklch(65% 0.215 19 / 0.16)
+		);
+	--vp-c-gutter:
+		light-dark(
+			oklch(91% 0.001 285),
+			oklch(0% 0 0)
+		);
 
-		--vp-c-bg: oklch(19% 0.01 230);
-		--vp-c-bg-alt: oklch(16% 0.01 230);
-		--vp-c-bg-soft: oklch(24% 0.01 230);
-		--vp-c-bg-elv: oklch(31% 0.01 230);
-		--vp-c-divider: oklch(26% 0.01 230);
-		--vp-c-border: oklch(41% 0.01 230);
+	--vp-c-bg:
+		light-dark(
+			oklch(100% 0 271),
+			oklch(19% 0.01 230)
+		);
+	--vp-c-bg-alt:
+		light-dark(
+			oklch(97% 0.001 285),
+			oklch(16% 0.01 230)
+		);
+	--vp-c-bg-soft:
+		light-dark(
+			oklch(97% 0.001 285),
+			oklch(24% 0.01 230)
+		);
+	--vp-c-bg-elv:
+		light-dark(
+			oklch(100% 0 271),
+			oklch(31% 0.01 230)
+		);
+	--vp-c-divider:
+		light-dark(
+			oklch(91% 0.001 285),
+			oklch(26% 0.01 230)
+		);
+	--vp-c-border:
+		light-dark(
+			oklch(81% 0.003 286),
+			oklch(41% 0.01 230)
+		);
 
-		--vp-c-text-1: oklch(93% 0.004 220);
-		--vp-c-text-2: oklch(75% 0.015 220);
-		--vp-c-text-3: oklch(63% 0.015 220);
-	}
+	--vp-c-text-1:
+		light-dark(
+			oklch(36% 0.012 286),
+			oklch(93% 0.004 220)
+		);
+	--vp-c-text-2:
+		light-dark(
+			oklch(52% 0.008 286),
+			oklch(75% 0.015 220)
+		);
+	--vp-c-text-3:
+		light-dark(
+			oklch(66% 0.004 286),
+			oklch(63% 0.015 220)
+		);
 }
 
 :focus-visible:not(.search-input) {

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url"
 import browserslist from "browserslist"
 import browserslistToEsbuild from "browserslist-to-esbuild"
 import { browserslistToTargets } from "lightningcss"
+import type { Plugin } from "vite"
 import { type DefaultTheme, defineConfig } from "vitepress"
 
 import { namespaces } from "../../lib/syntaxes/index.ts"
@@ -50,6 +51,18 @@ const FONT_PRELOAD = /\n {4}<link rel="preload" [^>]*as="font"[^>]*>/gu
 /** A stylesheet VitePress links as a preload too, which a stylesheet in the head gains nothing from: the browser finds it early and fetches it first anyway. */
 const STYLESHEET_PRELOAD = /<link rel="preload stylesheet"([^>]*?) as="style"/gu
 
+/** A `.dark` block of custom properties in the built CSS: no `.dark` class is ever written, so nothing matches it, and the site's own `light-dark()` tokens already carry the dark values. */
+const DARK_TOKENS = /\.dark\{--[^}]*\}/gu
+
+/** A `:root` block of the default theme's solid colors, named by its first token: the site's stylesheet defines every one of them itself, so the theme's light values never win. */
+const THEME_COLORS = /:root\{--vp-c-(?:white|gray-1|bg:#|border:#|text-1:#)[^}]*\}/gu
+
+/** The theme's recoloring of the warning colors for graded containers, which the site does not render and whose orange palette its tokens do not define. */
+const GRADED_COLORS = /:root:where\(:has\(\.vp-graded-containers\)\)\{[^}]*\}/gu
+
+/** A rule for the token spans of the highlighter the build no longer uses: microlighter colors ranges, and writes no span. */
+const SHIKI_SPANS = /(?:\.dark |html:not\(\.dark\) )\.shiki span\{[^}]*\}|\.shiki span\{[^}]*\}/gu
+
 /** The stand-in for the default theme's overflow engine of the navbar. */
 const NO_NAV_OVERFLOW = fileURLToPath(new URL(`theme/no-nav-overflow.ts`, import.meta.url))
 
@@ -64,6 +77,28 @@ function escapeCode (code: string): string {
 		.replaceAll(`<`, `&lt;`)
 		.replaceAll(`>`, `&gt;`)
 		.replaceAll(`"`, `&quot;`)
+}
+
+/**
+ * Drops the default theme's own color blocks and its rules for the spans of the old highlighter from the built CSS: the site's stylesheet already defines every token they name, and no span is ever written. A block the minifier spells differently is simply left as it stands.
+ * @returns A plugin that trims each stylesheet as the bundle is written.
+ */
+function stripThemeColors (): Plugin {
+	return {
+		name: `strip-theme-colors`,
+		enforce: `post`,
+		generateBundle (_options, bundle): void {
+			for (let chunk of Object.values(bundle)) {
+				if (chunk.type !== `asset` || !chunk.fileName.endsWith(`.css`)) continue
+
+				chunk.source = String(chunk.source)
+					.replaceAll(DARK_TOKENS, ``)
+					.replaceAll(THEME_COLORS, ``)
+					.replaceAll(GRADED_COLORS, ``)
+					.replaceAll(SHIKI_SPANS, ``)
+			}
+		},
+	}
 }
 
 let { version } = JSON.parse(readFileSync(`${ROOT}package.json`, `utf8`)) as { version: string }
@@ -234,6 +269,7 @@ export default defineConfig({
 	// The public directory is resolved against `srcDir`, which here is the root of the repository, so the site's own one has to be named.
 	vite: {
 		publicDir: `docs/public`,
+		plugins: [stripThemeColors()],
 		// microlighter loads a grammar by a dynamic import, and Vite leaves those in `node_modules` alone by default: the site would build with no grammar in it, and no code block would be colored. Expanding them costs one on-demand chunk per language.
 		build: {
 			dynamicImportVarsOptions: { exclude: [] },
