@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com), and 
 
 ## [Unreleased]
 
+## [6.1.1] — 2026–12–24
+
 ### Fixed
 
 - The `declaration-colon-*` rules now run faster over a stylesheet, reporting the same warnings and writing the same fixes (see [#755](https://github.com/stylelint-stylistic/stylelint-stylistic/pull/755)).
@@ -470,7 +472,8 @@ No meaningful changes.
 - `value-list-comma-space-before` rule.
 - `value-list-max-empty-lines` rule.
 
-[Unreleased]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v6.1.0...HEAD
+[Unreleased]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v6.1.1...HEAD
+[6.1.1]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v6.1.0...v6.1.1
 [6.1.0]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v6.0.2...v6.1.0
 [6.0.2]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v6.0.1...v6.0.2
 [6.0.1]: https://github.com/stylelint-stylistic/stylelint-stylistic/compare/v6.0.0...v6.0.1
