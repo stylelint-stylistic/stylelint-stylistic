@@ -77,35 +77,17 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 			if (indexInBetween === -1) return
 
 			let colonIndex = declarationValueIndex(decl) - decl.raws.between.length + indexInBetween
-			// A whitespace-only run behind the colon is the run in front of the semicolon too, and the semicolon rules settle who writes it
-			let isFixable = writesSharedRun(syntax, decl, result, ruleName)
-			// Where `declaration-block-semicolon-newline-before` asks the shared run for a break, the fix writes the bare break the neighbor would, so either order ends on one file
-			let finishesTheRun = isFixable && sharesRunWithSemicolon(syntax, decl, result, ruleName) && LINE_BREAK.test(whitespaceBeforeSemicolon(syntax, decl, result))
-			// A custom property closing the block without a semicolon keeps the run in front of the closing brace in its value, where the brace rules read and write it: the break goes there, spelled as `block-closing-brace-newline-before` spells it, rather than into `raws.between`, which that rule does not read, so the pair rests on one file in either order. A plain property's run left the declaration for the block's raw, which the branch above writes
-			let writesTheBracesRun = isFixable && sharesRunWithBrace(syntax, decl, result, ruleName)
-
-			/** Trims the shared run to the bare break the neighbor asks for; a bare carriage return and a form feed go too, since the neighbor replaces the whole run. */
-			function finishTheRun (): void {
-				if (!finishesTheRun) return
-
-				// The run `declaration-block-trailing-semicolon` hands to the block stands behind the semicolon, out of the shared run
-				let value = syntax.read(decl)
-				let handed = runHandedToTheBlock(decl, result)
-
-				syntax.write(decl, value.slice(0, value.length - handed.length).replace(TRAILING_WHITESPACE_WITHOUT_BREAK, ``) + handed)
-
-				if (syntax.read(decl) === `` && decl.raws.between) decl.raws.between = decl.raws.between.replace(TRAILING_WHITESPACE_WITHOUT_BREAK, ``)
-			}
 
 			// An unclosed comment, which every syntax refuses, falls back to the colon
-			let commentEnd = closingSlashOfTheComment(source, colonIndex)
-			let indexToCheck = OPENS_WITH_BLOCK_COMMENT.test(source.slice(colonIndex + 1)) && commentEnd !== -1 ? commentEnd : colonIndex
-			// The run `declaration-block-trailing-semicolon: never` takes away with the semicolon is none of the declaration's, and a break standing in it is none of the colon's. A comment closing the value of a wordless plain property with no flag stays in the value only for the semicolon: with none, taken away in this pass or already, the next parse makes it a sibling, so the run behind it is not this declaration's to write either
-			let semicolonTaken = semicolonTakenAway(decl, result)
-			let closed = closedBySemicolon(decl, result)
-			let commentLeavesTheDeclaration = !closed && !decl.important && !isCustomProperty(decl.prop) && WHITESPACE_OR_NOTHING.test(decl.value)
-			// Where the run behind a comment on the colon's line is another rule's to write, that rule leaves no break there, so the text is read without the run and the break goes in front of the comment, which answers both
-			let writesInFrontOfTheComment = (!isFixable || commentLeavesTheDeclaration) && indexToCheck !== colonIndex
+			let commentEnd = OPENS_WITH_BLOCK_COMMENT.test(source.slice(colonIndex + 1)) ? closingSlashOfTheComment(source, colonIndex) : -1
+			let indexToCheck = commentEnd === -1 ? colonIndex : commentEnd
+
+			// A break behind the comment can satisfy the check only if another rule won't replace it
+			let canWriteBehindComment = commentEnd !== -1 && writesSharedRun(syntax, decl, result, ruleName)
+			// Without a semicolon PostCSS reads the closing comment of a wordless plain property with no flag as a sibling on the next parse
+			let commentLeavesTheDeclaration = commentEnd !== -1 && !decl.important && !isCustomProperty(decl.prop) && WHITESPACE_OR_NOTHING.test(decl.value) && !closedBySemicolon(decl, result)
+			// If another rule controls the whitespace behind the comment or the comment becomes a sibling, the fix puts the break in front of the comment
+			let writesInFrontOfTheComment = commentEnd !== -1 && (!canWriteBehindComment || commentLeavesTheDeclaration)
 			// Lineness is read from the value as spelled, since `decl.value` drops comments and the breaks in them
 			let value = declarationValueAsSpelled(syntax, decl, result)
 
@@ -114,6 +96,30 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 				index: indexToCheck,
 				lineCheckStr: writesInFrontOfTheComment ? withoutTheRunBehind(value, closingSlashOfTheComment(value, 0)) : value,
 				err: (m) => {
+					// A whitespace-only run behind the colon is the run in front of the semicolon too, and the semicolon rules settle who writes it
+					let isFixable = commentEnd === -1 ? writesSharedRun(syntax, decl, result, ruleName) : canWriteBehindComment
+
+					// Where `declaration-block-semicolon-newline-before` asks the shared run for a break, the fix writes the bare break the neighbor would, so either order ends on one file
+					let needsBareBreakBeforeSemicolon = isFixable && sharesRunWithSemicolon(syntax, decl, result, ruleName) && LINE_BREAK.test(whitespaceBeforeSemicolon(syntax, decl, result))
+					// A custom property closing the block without a semicolon keeps the run in front of the closing brace in its value, where the brace rules read and write it: the break goes there, spelled as `block-closing-brace-newline-before` spells it, rather than into `raws.between`, which that rule does not read, so the pair rests on one file in either order. A plain property's run left the declaration for the block's `raws.after`, which the fix writes instead
+					let writesTheBracesRun = isFixable && sharesRunWithBrace(syntax, decl, result, ruleName)
+					// The run `declaration-block-trailing-semicolon: never` takes away with the semicolon is none of the declaration's, and a break standing in it is none of the colon's
+					let semicolonTaken = semicolonTakenAway(decl, result)
+					let closed = closedBySemicolon(decl, result)
+
+					/** Trims the shared run to the bare break the neighbor asks for; a bare carriage return and a form feed go too, since the neighbor replaces the whole run. */
+					function trimSharedRun (): void {
+						if (!needsBareBreakBeforeSemicolon) return
+
+						// The run `declaration-block-trailing-semicolon` hands to the block stands behind the semicolon, out of the shared run
+						let printedValue = syntax.read(decl)
+						let handed = runHandedToTheBlock(decl, result)
+
+						syntax.write(decl, printedValue.slice(0, printedValue.length - handed.length).replace(TRAILING_WHITESPACE_WITHOUT_BREAK, ``) + handed)
+
+						if (syntax.read(decl) === `` && decl.raws.between) decl.raws.between = decl.raws.between.replace(TRAILING_WHITESPACE_WITHOUT_BREAK, ``)
+					}
+
 					report({
 						message: m,
 						node: decl,
@@ -162,7 +168,7 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 									// Trim to an existing break, or add one
 									decl.raws.between = OPENS_WITH_LINE_BREAK_PAST_CSS_WHITESPACE.test(betweenAfter) ? betweenBefore + betweenAfter.replace(LEADING_WHITESPACE_WITHOUT_BREAK, ``) : betweenBefore + getLineBreak(root, result) + betweenAfter
 
-									finishTheRun()
+									trimSharedRun()
 
 									return
 								}
@@ -183,7 +189,7 @@ function rule ({ ruleName, messages, syntax }: RuleScope<typeof MESSAGES>, prima
 								else if (writesTheBracesRun && !semicolonTaken) syntax.write(decl, closingBraceRunWrites(() => getLineBreak(root, result)).newline(`always`, valueAfter))
 								else decl.raws.between += getLineBreak(root, result)
 
-								finishTheRun()
+								trimSharedRun()
 							},
 						}),
 					})

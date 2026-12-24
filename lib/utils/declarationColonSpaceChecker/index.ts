@@ -45,8 +45,9 @@ export function declarationColonSpaceChecker (opts: {
 		if (opts.isChecked && !opts.isChecked(decl)) return
 
 		let source = declarationColonSource(opts.syntax, decl, opts.result)
-		// The run is read over the copy with its escapes masked, where an escaped space is a character of the property and no run, and the fix in front of the colon cuts that run
-		let runString = maskEscapes(source, findEscapeSpans(source, opts.syntax.inlineComments(decl, opts.result)), true)
+		// The run is read over the copy with its escapes masked, where an escaped space is a character of the property and no run, and the fix in front of the colon cuts that run.
+		// Without a backslash there are no escapes to scan for
+		let runString = source.includes(`\\`) ? maskEscapes(source, findEscapeSpans(source, opts.syntax.inlineComments(decl, opts.result)), true) : source
 
 		// The first colon of `raws.between` outside a comment, string or parentheses
 		let indexInBetween = colonIndexInBetween(opts.syntax, decl, opts.result)
@@ -56,8 +57,6 @@ export function declarationColonSpaceChecker (opts: {
 		// Counted from the start of the declaration
 		let startIndex = declarationValueIndex(decl) - decl.raws.between.length + indexInBetween
 		let problemIndex = decl.prop.toString().length + 1
-		// The rule's own fix guard
-		let isFixable = fix && (!opts.isFixable || opts.isFixable(decl, startIndex, source, runString))
 
 		opts.locationChecker({
 			source: runString,
@@ -65,6 +64,8 @@ export function declarationColonSpaceChecker (opts: {
 			// `decl.value` drops comments, and a break inside one with them
 			lineCheckStr: declarationValueAsSpelled(opts.syntax, decl, opts.result),
 			err: (message) => {
+				let isFixable = fix && (!opts.isFixable || opts.isFixable(decl, startIndex, source, runString))
+
 				report({
 					message,
 					node: decl,

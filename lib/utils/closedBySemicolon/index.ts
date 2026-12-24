@@ -223,7 +223,8 @@ export function closedBySemicolon (decl: Declaration, result: PostcssResult): bo
 export function valueAsClosed (syntax: Syntax, decl: Declaration, result: PostcssResult): string {
 	let value = syntax.read(decl)
 
-	if (decl.important) return value
+	// Only the last non-comment node can close the block, so `declaration-block-trailing-semicolon` leaves every earlier value as it stands
+	if (decl.important || lastNonCommentNode(decl.parent) !== decl) return value
 
 	if (semicolonTakenAway(decl, result)) return value.replace(TRAILING_CSS_WHITESPACE, ``)
 

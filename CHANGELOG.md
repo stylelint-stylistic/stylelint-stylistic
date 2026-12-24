@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com), and 
 
 ## [Unreleased]
 
+### Fixed
+
+- The `declaration-colon-*` rules now run faster over a stylesheet, reporting the same warnings and writing the same fixes (see [#755](https://github.com/stylelint-stylistic/stylelint-stylistic/pull/755)).
+
 ## [6.1.0] — 2026–12–17
 
 ### Added

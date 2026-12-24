@@ -162,6 +162,12 @@ describe(`valueAsClosed`, () => {
 		expect(value(`a { b: ; }`, { [SCSS_TRAILING]: `never`, [TRAILING]: `always` })).toBe(` `)
 		expect(value(`a { b: ; }`, { [SCSS_TRAILING]: `never`, [TRAILING]: [`always`, { disableFix: true }] })).toBe(` `)
 	})
+
+	it(`a declaration that is not the one its block ends on, whose value the rule leaves as it stands`, () => {
+		expect(value(`a { b: x ; c: y }`, { [TRAILING]: `never` }, 0)).toBe(`x `)
+		expect(value(`a { b: x ; c: y }`, { [TRAILING]: `always`, [SEMICOLON_SPACE]: `always` }, 0)).toBe(`x `)
+		expect(value(`a { --b:/*c*/; c: y }`, { [TRAILING]: `always`, [SEMICOLON_SPACE]: `always` }, 0)).toBe(`/*c*/`)
+	})
 })
 
 /**
@@ -186,13 +192,14 @@ function closed (code: string, rules: Record<string, unknown>): boolean {
 }
 
 /**
- * Reads the value of the last declaration of a stylesheet's first rule as the trailing-semicolon rule will leave it.
+ * Reads the value of a declaration of a stylesheet's first rule as the trailing-semicolon rule will leave it, the last one unless told otherwise.
  * @param code - The stylesheet.
  * @param rules - The rules the configuration lists.
+ * @param [index] - Which declaration of the rule to ask about, counted from the front.
  * @returns The value.
  */
-function value (code: string, rules: Record<string, unknown>): string {
-	return valueAsClosed(css, declarationOf(code, -1), result(rules))
+function value (code: string, rules: Record<string, unknown>, index: number = -1): string {
+	return valueAsClosed(css, declarationOf(code, index), result(rules))
 }
 
 /**
